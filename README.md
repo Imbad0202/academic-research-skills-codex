@@ -1,6 +1,6 @@
 # ARS-Codex
 
-[![Version](https://img.shields.io/badge/version-v3.24.5%2Bcodex.1-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-v3.24.6-blue)](VERSION)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20784820-blue)](https://doi.org/10.5281/zenodo.20784820)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
@@ -53,7 +53,7 @@ Use this repo when you want the Codex-native single-suite skill.
 
 ## Versioning
 
-This ARS-Codex package is version `3.24.5+codex.1`. The repo-root `VERSION` file,
+This ARS-Codex package is version `3.24.6`. The repo-root `VERSION` file,
 `skills/academic-research-suite/SKILL.md` metadata version, and
 `skills/academic-research-suite/manifest.json` `adapter_version` track the
 full Codex package version. Since `3.22.0`, the base version follows the vendored
@@ -63,9 +63,13 @@ tag, and commit are recorded in `manifest.source_repositories[]`.
 
 Package-level changes are summarized in [`CHANGELOG.md`](CHANGELOG.md).
 
-The vendored ARS source tracks **v3.24.5** at
-`Imbad0202/academic-research-skills@74453f859a4625954e5d2a7dd30c5d716842d060`.
-This sync includes upstream v3.24.3–5: a user-language author letter alongside
+The vendored ARS source tracks **v3.24.6** at
+`Imbad0202/academic-research-skills@b6452dd7294ca0c34eded07bc8e5fac723528359`.
+This release updates the model recommendations to GPT-6.3 Astra and Gemini 4 Neon,
+adds an opt-in retraction check for a user-written DOI list, and adopts supported-share
+writing rules and non-blocking focus/connection checks. It includes formatter,
+resolver, reviewer, run-ledger and provenance repairs. The retraction check requires
+a dry-run preview and the user's go-ahead before network calls. Earlier changes include a user-language author letter alongside
 the decision package, below-consensus roadmap findings, CJK-aware Phase 1 checks,
 and validated Zotero/Obsidian imports. Standalone citation-check and revision
 report findings without rewriting the draft. Full mode re-checks citations before
@@ -73,7 +77,7 @@ Phase 7 after revision-loop citation edits; the formatter preserves reported
 mismatches with warnings and applies the target style. Resolvers reject empty
 titles, preserve ambiguous retraction dates, and handle malformed HTTP responses.
 A claim-premise assessment runs only on explicit request and keeps its documented
-limits. `gpt-6.2-astra` is the upstream provisional cross-model verifier, separate
+limits. `gpt-6.3-astra` is the upstream provisional cross-model verifier, separate
 from native Codex model policy. No new workflow is registered. Prompt changes are
 unmeasured in live Codex workflows; hermetic Windows fallback tests are not a
 native Windows run. Claude hooks and audits remain inactive reference material.
@@ -81,7 +85,7 @@ The output language-pair pack remains `zh-tw-en`.
 
 ## Models and execution
 
-This checkout's [project configuration](.codex/config.toml) selects `gpt-6-astra`
+This checkout's [project configuration](.codex/config.toml) selects `gpt-6.3-astra`
 with `xhigh` reasoning for new trusted Codex sessions. Installing the skill does
 not copy that project setting or change an already-running session. The planner
 suggests `medium` for routine work and `xhigh` for complex work; these are
@@ -422,10 +426,10 @@ ARS was originally written for Claude Code. In this Codex package:
 - If a citation, source, statistic, or journal policy cannot be verified, Codex
   should mark it as unverified rather than invent support.
 
-### ARS v3.24.5 Parity
+### ARS v3.24.6 Parity
 
-This package adapts upstream ARS `v3.24.5` at
-`74453f859a4625954e5d2a7dd30c5d716842d060` wherever Codex has an equivalent
+This package adapts upstream ARS `v3.24.6` at
+`b6452dd7294ca0c34eded07bc8e5fac723528359` wherever Codex has an equivalent
 concept, with documented model/runtime overlays.
 
 Bibliographic network behavior is intentionally explicit at the Codex adapter
@@ -492,10 +496,10 @@ explicitly in the prompt. For example:
 
 ```bash
 export OPENAI_API_KEY="<your-openai-api-key>"
-export ARS_CROSS_MODEL="gpt-6-astra"
+export ARS_CROSS_MODEL="gpt-6.3-astra"
 ```
 
-`gpt-6-astra` remains provisional on both verifier transports. A GPT verifier
+`gpt-6.3-astra` remains provisional on both verifier transports. A GPT verifier
 used by a GPT session is a separate run in the same family, not cross-family
 validation. Provider/content/cost consent still applies.
 

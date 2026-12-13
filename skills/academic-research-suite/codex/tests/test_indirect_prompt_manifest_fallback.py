@@ -10,7 +10,7 @@ import pytest
 
 SUITE_ROOT = Path(__file__).resolve().parents[2]
 RUNNER_PATH = SUITE_ROOT / "ars" / "scripts" / "run_indirect_prompt_injection_no_call.py"
-VALID_COMMIT = "74453f859a4625954e5d2a7dd30c5d716842d060"
+VALID_COMMIT = "b6452dd7294ca0c34eded07bc8e5fac723528359"
 
 
 def _load_runner():

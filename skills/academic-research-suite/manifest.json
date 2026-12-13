@@ -1,14 +1,14 @@
 {
   "name": "academic-research-suite",
-  "adapter_version": "3.24.5+codex.1",
+  "adapter_version": "3.24.6",
   "version_file": "VERSION",
   "generated_for": "codex",
-  "generated_date": "2026-11-26",
+  "generated_date": "2026-12-13",
   "source_repositories": [
     {
       "name": "academic-research-skills",
       "url": "https://github.com/Imbad0202/academic-research-skills.git",
-      "commit": "74453f859a4625954e5d2a7dd30c5d716842d060",
+      "commit": "b6452dd7294ca0c34eded07bc8e5fac723528359",
       "included_paths": [
         "deep-research",
         "academic-paper",
@@ -46,8 +46,8 @@
         "plugin-evals-citation-check",
         "plugin-evals-citation-locale"
       ],
-      "version": "3.24.5",
-      "tag": "v3.24.5"
+      "version": "3.24.6",
+      "tag": "v3.24.6"
     },
     {
       "name": "experiment-agent",
@@ -140,7 +140,7 @@
     "The Codex package carries scripts/codex_v3_6_7_block_baseline.json so first-time vendored trees can enforce v3.6.7 block byte-equivalence before Git history contains the upstream manifest.",
     "The Codex audit wrapper requires Bash 4+; macOS stock Bash 3.2 fails its version guard, and wrapper e2e tests skip unless Bash 4+ is available on PATH.",
     "Vendored test utilities keep macOS stock Python 3.9 compatibility where Codex local validation depends on it.",
-    "ARS v3.24.5 at 74453f859a4625954e5d2a7dd30c5d716842d060 is the upstream source lock. Component versions remain deep-research 2.12.1, academic-paper 3.3.1, academic-paper-reviewer 1.11.1; sr-screener is 1.0.0 and academic-pipeline/suite is 3.24.5. Claude loader files remain excluded and nested .github workflows remain inactive traceability inputs.",
+    "ARS v3.24.6 at b6452dd7294ca0c34eded07bc8e5fac723528359 is the upstream source lock. Component versions remain deep-research 2.12.1, academic-paper 3.3.1, academic-paper-reviewer 1.11.1; sr-screener is 1.0.0 and academic-pipeline/suite is 3.24.6. Claude loader files remain excluded and nested .github workflows remain inactive traceability inputs.",
     "ARS_MODEL_TIERING is classification-compatible but remains advisory in Codex unless the runtime exposes explicit per-dispatch model selection; unset and unsupported cases keep the active model.",
     "The upstream model-tiering validator excludes the separately vendored experiment-agent tree from its 43-agent ARS classification sweep.",
     "Korean and Spanish intent triggers are propagated into the root Codex router and optional full-runtime planner because vendored WORKFLOW.md frontmatter is not independently registered.",
@@ -184,7 +184,7 @@
     "Codex bibliographic network routing is defined by the root SKILL.md: ordinary discovery and inline ingest use Codex browsing, the four Python resolver clients require an explicit programmatic-verification request, and invoking ars-full alone does not launch them. This is an intentional adapter boundary, not an upstream runtime claim.",
     "The separately vendored experiment-agent tree tracks its upstream v1.1.0 (session resume for study_manager_agent, study-state protocol and templates); its .claude/ and .github/ upstream dev files remain excluded and its entry file keeps the WORKFLOW.md rename with the Codex data_access_level/task_type frontmatter overlay.",
     "The v0.1.29 model alignment reads the complete user-supplied Astra (117 pages) and Fable/Mythos 5.1 (212 pages) system cards. Hashes, section coverage, decisions, limitations and upstream follow-up issues are recorded in codex/audits/2026-09-06-model-alignment.md; source PDFs are not redistributed.",
-    "The repository project config targets gpt-6-astra/xhigh for new trusted sessions. The Codex model plan recommends medium for routine work and xhigh for complex judgement, allows explicit overrides and distinguishes planned settings from caller-reported observations; it does not mutate an active session. These are policy choices rather than measured ARS performance optima.",
+    "The repository project config targets gpt-6.3-astra/xhigh for new trusted sessions. The Codex model plan recommends medium for routine work and xhigh for complex judgement, allows explicit overrides and distinguishes planned settings from caller-reported observations; it does not mutate an active session. These are policy choices rather than measured ARS performance optima.",
     "Codex model/runtime policy retires manual-only native delegation, fixed Socratic question counts and stale numeric self-scoring. Stage gates, actual author decisions, source verification, least privilege and review blindness remain in force.",
     "ARS v3.22.0 incorporates the earlier Codex API-effort, contained-transport, audit-provenance, and writing-diagnostic fixes upstream. Use those canonical implementations: unknown judge identity isolates cache entries by audit_run_id while preserving within-run deduplication. General Codex research sessions may still explicitly select ultra; the citation-only transport rejects it.",
     "Live runner defaults and model-identity cache behavior are aligned separately from frozen historical measurements. Generic punctuation/paragraph quotas and unsupported-fact hedging recovery are retired; actual author/venue constraints and evidence contracts remain.",
@@ -200,7 +200,7 @@
     "The v3.23.0 review-form note appears only at its specified author-selected checkpoints, without ranking or automatic screening handoff. Reading outputs distinguish author-acknowledged method weaknesses from reader-inferred ones; the citation-check command now inherits the session model. These prompt changes have no measured effectiveness claim.",
     "The v3.23.1 CSV importer detects only the delimiter and preserves RFC 4180 double-quote escaping, including quotes after the sniff sample. Codex uses this same vendored importer; synthetic import tests do not measure screening accuracy.",
     "The v3.23.1 upstream write-scope repair recognizes only the academic-research-skills plugin prefix and probes timeout compatibility. Its Claude PreToolUse payloads, launcher and regression fixtures are reference material; the Codex hook pack has no PreToolUse write fence. Even upstream, inline roles without a named Bucket A agent type are not fenced.",
-    "Gemini 4 Argon (gemini-4-argon) is the upstream provisional Google verifier recommendation; gemini-3.1-pro-preview retains its upstream validated status. No Gemini smoke script or Codex provider validation is claimed. Provider calls still require explicit configuration and content/cost consent; this does not change the native Codex model policy.",
+    "Gemini 4 Neon (gemini-4-neon) is the upstream provisional Google verifier recommendation; gemini-4-argon is refused before dispatch and falls back to single-model verification. Historical Argon measurements and older validated model labels remain unchanged. Neon has no smoke or promotion bakeoff. Explicit provider/content/cost consent remains required.",
     "The v3.23.1 routing core explicitly rejects a mid-message direct-mode escape hatch. Upstream issue #892 remains open after its Claude smoke failed acceptance; deterministic Codex router tests do not establish live model compliance.",
     "The v3.23.1 guard namespace test uses the pinned ARS source name when the intentionally excluded Claude plugin manifest is unavailable in this Codex distribution; all guard behavior and captured-payload tests remain active. The already inactive calibration-tier class reports explicit skips during full-tree pytest discovery.",
     "ARS v3.23.2 requires Phase E to use only the cited version of each work, retain access outcomes when it is unreadable or version-ambiguous, and request that version's PDF. Stage 2.5 runs before Stage 3 even with a prior integrity report; missing required inputs block handoff. The Obsidian and POSIX-path lint repairs are preserved. SessionStart systemMessage and Pi structured-prompt changes remain inactive reference integrations in Codex; upstream Claude fixture results are not Codex behavior measurements.",
@@ -209,10 +209,14 @@
     "ARS v3.24.2 lets an experiment_provenance entry use repro_lock: null with a repro_lock_reason (#1049), makes check_repro_lock.py fail required values that break their field rule (#1050), and corrects the sr-screener methods sentence (#1039). Earlier ARS-Codex releases reject the null form. The upstream SETUP changes for uploaded skills (#1040) are inactive Claude references. Vendored docs/SETUP.md, docs/SETUP.zh-TW.md, and docs/CONTROL_AVAILABILITY.md keep the upstream SKILL.md name because they describe Claude channels, where that is the real file name. ARS-Codex did not publish a separate 3.24.1; this release carries both upstream patches.",
     "ARS v3.24.3 adds a user-language author letter beside the machine-readable decision package, explicit field-analyst coverage and confirmed-venue boundaries, Han/kana-aware Phase 1 checks, and validated Zotero/Obsidian imports. Standalone citation-check and revision report findings without rewriting the draft.",
     "ARS v3.24.4 preserves CORROBORATED and SINGLE-REVIEWER findings in roadmap schema 1.1 and the author letter, limits committee correspondence to formal research-ethics or human-subjects review, and adds anchored no-follow readers with a Windows fallback. Hermetic fallback tests do not establish native Windows execution.",
-    "gpt-6.2-astra is the upstream provisional OpenAI cross-model verifier recommendation. Its upstream entry-gate citation-transport smoke is not a validation of all API routes or a transfer of the gpt-6-astra panel-claim measurement. Native Codex model policy remains separate and explicit provider/content/cost consent still applies.",
+    "gpt-6.3-astra is the upstream provisional OpenAI verifier recommendation and the native Codex default target. Upstream records an entry-gate smoke only for the ChatGPT-subscription citation transport, not an API smoke or promotion bakeoff; the earlier gpt-6-astra panel-claim measurement does not transfer. The 6.3 system card has not been audited for ARS.",
     "ARS v3.24.5 re-checks citations before academic-paper full-mode Phase 7 after Phase 6 or Option A citation/reference edits; the re-check draft and list become formatter inputs. A changed accepted version is disclosed and confirmation is requested. Standalone chat edits outside that loop remain outside this rule. Non-APA citation compliance is report-only; Tier 0 requires exact normalized title and first-author checks at prompt level, while script DOI scoring remains distinct.",
     "ARS v3.24.5 preserves formatter content and incoming mismatch warnings, Crossref disputed date handling, empty-title refusal and HTTP-failure handling. A premise check requires an explicit user request, stays single-agent and unmeasured, never decides the whole claim, and retains the documented four-premise and empty-needed-set limitations.",
     "New reviewer author-letter and premise-rule validators resolve WORKFLOW.md in the Codex distribution; pipeline content locks are recomputed only for the preserved path overlays. Claude setup/control docs and new Claude audit records keep upstream loader names as reference evidence.",
-    "The #907 committee-correspondence entry-point test checks the registered Codex root router instead of the intentionally excluded .claude/CLAUDE.md loader. Reviewer-card adapters include Coverage, Stakeholder Coverage, anchored checks and a fresh confirmation after newly readable input; the full-review caller writes and validates the separate author letter after the final package attachment."
+    "The #907 committee-correspondence entry-point test checks the registered Codex root router instead of the intentionally excluded .claude/CLAUDE.md loader. Reviewer-card adapters include Coverage, Stakeholder Coverage, anchored checks and a fresh confirmation after newly readable input; the full-review caller writes and validates the separate author letter after the final package attachment.",
+    "ARS v3.24.6 retains the E4 criteria-disclosure and numeric-anchor repair with upstream strengthening. Formatter backend, citation numbering and CJK rules, DOI resolver unavailable states, run-ledger U+0085 handling, reviewer contract CRLF normalization, review-panel provenance checks and the revision Unicode-sign audit are synced. Prompt conformance is not measured Codex effectiveness; Pi and Claude hooks remain inactive references.",
+    "The v3.24.6 manuscript retraction checker is opt-in: it reads only a user-written DOI list, shows the exact outgoing DOIs with --dry-run, and waits for the user to say when to run network lookups. Results are advisory; it does not read the manuscript or affect the editorial decision. Author share statements require a supported numerator and denominator; writing focus/connection checks remain non-blocking. New held-out sets remain NOT_RUN.",
+    "Model currency was checked on 2026-12-13 against the Codex 0.177.4 catalog and provider documentation. New Codex plans target gpt-6.3-astra; the optional Claude guidance targets claude-fable-5-2. Frozen cohorts, historical reports, compatibility fixtures and negative retired-model cases keep their original identities. No live provider evaluation or system-card re-audit was performed.",
+    "Codex model-currency overlays also update run_codex_audit.sh to gpt-6.3-astra the calibration runner default to claude-fable-5-2 and the E4 runner default to claude-opus-5-5. The inactive panel-claim measurement harness has a separate 11+codex.1 plan amendment for these newer judge targets, with new log labels refusing older completed calls; status NOT_RUN, previous scores unchanged."
   ]
 }

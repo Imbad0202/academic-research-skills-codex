@@ -194,7 +194,21 @@ class SemanticScholarClient:
                 # URL is fixed-host HTTPS after _require_api_url().
                 with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310
                     import json
-                    return json.loads(resp.read().decode("utf-8"))
+                    body = resp.read()
+                    # A garbled 200 body is S2 degradation, not a crash and not
+                    # a network outage, so it does not latch (#1184 items 2-3).
+                    try:
+                        data = json.loads(body.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+                        raise SemanticScholarUnavailable(
+                            f"S2 API response parse failed: {e}"
+                        ) from e
+                    if not isinstance(data, dict) or not data:
+                        kind = "an empty JSON object" if data == {} else f"a JSON {type(data).__name__}"
+                        raise SemanticScholarUnavailable(
+                            f"S2 API response is {kind}, not a usable object"
+                        )
+                    return data
             except urllib.error.HTTPError as e:
                 if e.code == 404:
                     return {}
@@ -247,7 +261,13 @@ class SemanticScholarClient:
         data = self._request(
             f"/paper/DOI:{urllib.parse.quote(doi, safe='')}?fields={_FIELDS}"
         )
-        if not data or not data.get("paperId"):
+        if not data:  # 404 -> empty dict from _request
+            return {"matched": False, "paperId": None}
+        # A 200 without a paperId field, such as {"error": "..."}, is not a
+        # paper record (#1184 item 19). A null or empty paperId is a miss.
+        if "paperId" not in data:
+            raise SemanticScholarUnavailable("S2 API DOI response has no paperId field")
+        if not data.get("paperId"):
             return {"matched": False, "paperId": None}
         # Per protocol: cross-check title; DOI_MISMATCH counts as no-match
         # for this binary signal.
@@ -278,7 +298,16 @@ class SemanticScholarClient:
             f"&limit=5&fields={_FIELDS}"
         )
         data = self._request(path)
-        candidates = data.get("data") or []
+        # A response without data is still read as no hits. A data value that
+        # is not a list of objects is not a result list (#1184 item 20).
+        candidates = data.get("data")
+        if candidates is None:
+            candidates = []
+        elif not (
+            isinstance(candidates, list)
+            and all(isinstance(cand, dict) for cand in candidates)
+        ):
+            raise SemanticScholarUnavailable("S2 API search data is not a list of objects")
         best: tuple[float, dict[str, Any]] | None = None
         for cand in candidates:
             # A hit with no paperId cannot match, and must not keep a tie

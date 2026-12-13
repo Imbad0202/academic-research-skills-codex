@@ -67,10 +67,11 @@ def test_csv_import_preserves_late_quotes_in_records_and_reviewer_batch(tmp_path
 
 
 @pytest.mark.parametrize(("model", "status", "openai_smoke"), [
-    ("gemini-4-argon", "provisional", False),
+    ("gemini-4-neon", "provisional", False),
+    ("gemini-4-carbon", "provisional", False),
     ("gemini-3.1-pro-preview", "validated", False),
     ("gemini-fixture-unlisted", "unlisted", False),
-    ("gpt-6-astra", "provisional", True),
+    ("gpt-6.3-astra", "provisional", True),
     ("gpt-fixture-unlisted", "unlisted", True),
 ])
 def test_provider_status_notices_keep_gemini_off_openai_smoke(model, status, openai_smoke):

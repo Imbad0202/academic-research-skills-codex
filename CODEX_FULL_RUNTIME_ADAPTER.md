@@ -72,14 +72,15 @@ python3 skills/academic-research-suite/codex/scripts/ars_codex_full_runtime.py -
   "ars-reviewer full review for this manuscript."
 ```
 
-## ARS v3.24.5 Runtime Boundaries
+## ARS v3.24.6 Runtime Boundaries
 
-The package tracks ARS v3.24.5 at
-`74453f859a4625954e5d2a7dd30c5d716842d060`. Five ARS workflows and the separately
-pinned experiment-agent use one Codex router. The v3.24.3–5 sync adds author
-letters, below-consensus roadmap levels, CJK-aware Phase 1 checks, validated
-imports, anchored readers, and citation/formatter repairs. See the root router's
-v3.24.5 section for execution boundaries. `gpt-6.2-astra` is the upstream
+The package tracks ARS v3.24.6 at
+`b6452dd7294ca0c34eded07bc8e5fac723528359`. Five ARS workflows and the separately
+pinned experiment-agent use one Codex router. The v3.24.6 sync adds the opt-in
+DOI-list retraction check, supported-share writing rules, focus/connection
+checks, model currency and formatter/resolver/reviewer repairs. The retraction
+check requires a user-written list, dry-run disclosure and explicit go-ahead. See the root router's
+v3.24.6 section for execution boundaries. `gpt-6.3-astra` is the upstream
 provisional cross-model verifier recommendation, separate from native Codex
 model policy. Prompt tests do not establish live Codex compliance, and fallback
 fixtures do not establish native Windows execution. Claude startup hooks remain
@@ -91,7 +92,7 @@ inactive reference material.
   `PreToolUse` write-scope guard. Codex does not install that guard, and its
   optional hook pack only announces metadata. Even upstream, the fence needs
   a named Bucket A agent type; inline roles without that field are not fenced.
-- `gemini-4-argon` is the upstream provisional Google verifier recommendation;
+- `gemini-4-neon` is the upstream provisional Google verifier recommendation;
   `gemini-3.1-pro-preview` retains its upstream validated status. There is no
   Gemini smoke script or new Codex provider validation. Provider/content/cost
   consent remains required, and native Codex model selection is unchanged.
@@ -273,7 +274,7 @@ python3 -m pytest \
 - ARS-Codex uses the native Codex plugin marketplace lifecycle; Claude-only
   slash-command registration and hook behavior are not reproduced.
 - Hook installation is manual and disabled by default.
-- New trusted project sessions use `gpt-6-astra` / `xhigh` from the project
+- New trusted project sessions use `gpt-6.3-astra` / `xhigh` from the project
   config. Installed skills cannot switch the current model. The planner emits
   explicit launch arguments and preserves user choices; light-route `sonnet`
   metadata is not a GPT model pin.

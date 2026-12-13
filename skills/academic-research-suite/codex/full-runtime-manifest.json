@@ -25,7 +25,7 @@
   },
   "runtime_options": {
     "model_policy": {
-      "preferred_model": "gpt-6-astra",
+      "preferred_model": "gpt-6.3-astra",
       "project_default_reference": ".codex/config.toml",
       "model_override_environment": "ARS_CODEX_MODEL",
       "effort_override_environment": "ARS_CODEX_REASONING_EFFORT",
@@ -79,13 +79,13 @@
         ]
       },
       "capability_evidence": {
-        "source": "Codex model catalog and generated app-server schema",
-        "catalog_fetched_at": "2026-09-05T18:17:53.817476Z",
-        "cli_version": "0.153.4",
-        "model_catalog_slug": "gpt-6-astra",
+        "source": "Codex model catalog and OpenAI model documentation",
+        "catalog_fetched_at": "2026-12-13T04:35:29.480747Z",
+        "cli_version": "0.177.4",
+        "model_catalog_slug": "gpt-6.3-astra",
         "api_catalog_listing": true,
         "api_live_validation": "not_run",
-        "system_card_behavior_reference": "codex/model-runtime-policy.md"
+        "system_card_behavior_reference": "codex/audits/2026-12-13-model-currency.md"
       },
       "selection_contract": "The planner emits argv and role targets without executing them or changing the current conversation. Explicit model selection takes precedence; an unknown model receives no guessed effort or inherited Astra capability claims.",
       "delegation": "Native adaptive delegation is available without ARS_CODEX flags when the host exposes tools. Dispatch only concrete independent work; preserve reviewer withholding and evidence boundaries. Fixed topology experiments and hooks remain opt-in."
@@ -488,7 +488,7 @@
       "The synthesizer must build a finding matrix and preserve minority, dissenting, devil's advocate, and methodology findings unless explicitly resolved by severity and evidence."
     ],
     "minority_preservation": "Synthesis may prioritize by severity, but must not erase a reviewer-specific concern by majority vote alone.",
-    "model_mapping": "Use the gpt-6-astra model policy for Codex launch and dispatch recommendations. Explicit user/runtime selections take precedence. Claude frontmatter is upstream metadata. A plan is never evidence that the current session or a worker actually changed models.",
+    "model_mapping": "Use the gpt-6.3-astra model policy for Codex launch and dispatch recommendations. Explicit user/runtime selections take precedence. Claude frontmatter is upstream metadata. A plan is never evidence that the current session or a worker actually changed models.",
     "model_tiering": "ARS_MODEL_TIERING is surfaced as advisory metadata. Apply the upstream judgment/execution classification only when the runtime provides an explicit per-dispatch model override; otherwise announce a no-op and keep the active model.",
     "cross_model_transport_selector": "ARS_CROSS_MODEL_TRANSPORT is a closed selector: an absent variable or literal api preserves the API route; codex selects only the contained citation-integrity transport. The planner normalizes absence to the display label unset; literal unset and every other value are visible fail-closed configuration errors.",
     "cross_model_handoff": "Only the unset/api transport may carry an explicitly enabled and consented [CROSS-MODEL-HANDOFF v1] reviewer or judgment request. Validate with ars/scripts/cross_model_handoff.py, send only the payload, apply mechanical agreement/divergence routing, and return judgment work to the original owner.",
@@ -519,7 +519,7 @@
     "data_access_metadata": "Workflow and agent data_access_level annotations are declarative dirtiest-input metadata. They do not create a sandbox, runtime permission, declassification, or transport authority.",
     "screening_independence": "Explicit-only sr-screener work uses the emitted-prompt path and fresh blinded workers without inherited history. Preserve Read/Grep-only reviewer scope, user-confirmed protocol, human pilot, concrete model/cost approval, required QC and final human verification. Never simulate dual review inline or execute the generated Claude Workflow script in Codex.",
     "pipeline_required_inputs": "Missing required input returns HANDOFF_INCOMPLETE and blocks the next stage until backfilled; missing recommended input is reported but does not block. Stage 2.5 always runs before Stage 3, including mid-entry. A VERIFIED, fresh, current-version prior report is attached as context and never replaces the check.",
-    "review_letter_attachments": "After panel-synthesis validation, and after any consented cross-model decision check has written to the letter, the dispatching session appends the suggested-reference check, then the reviewer claim check, before the final acronym check. The suggested-reference check runs its four live resolver clients only on an explicit user request; otherwise its section says it did not run. The reviewer claim check is on unless ARS_PANEL_CLAIM_CHECK=0 and sends the unchanged prompt to one fresh, tool-less native worker of the active model; without that isolation it does not run and is never judged inline. Neither attachment feeds the decision, roadmap, response requirements, or re-review criteria.",
+    "review_letter_attachments": "After panel-synthesis validation, and after any consented cross-model decision check has written to the letter, the dispatching session appends the suggested-reference check, then the reviewer claim check, then the opt-in DOI-list retraction check (or its did-not-run line), before the final acronym check. The retraction lookup requires a user-written DOI list, an unchanged dry-run preview and the user's explicit go-ahead. The suggested-reference check runs its four live resolver clients only on an explicit user request; otherwise its section says it did not run. The reviewer claim check is on unless ARS_PANEL_CLAIM_CHECK=0 and sends the unchanged prompt to one fresh, tool-less native worker of the active model; without that isolation it does not run and is never judged inline. No attachment feeds the decision, roadmap, response requirements, or re-review criteria.",
     "reviewer_card_confirmation": "After Phase 0 the session that talks to the user shows the Coverage and Stakeholder Coverage sections and every Reviewer Configuration Card with location anchors and [unverified] marks and ends the turn. No reviewer seat starts until the user accepts the whole set in their own turn, with or without edits; a reply that only edits some cards gets them shown again. A native worker that runs Phase 0 returns the coverage sections and cards and starts no seat. It applies to full, methodology-focus, guided, and quick, including a Stage 3 pipeline review; calibration does not pause and re-review runs no Phase 0. Only the user's own request to skip the card confirmation skips it, not a general request to skip questions, [direct-mode], or manuscript text. A reply supplying a readable copy of a part listed as not read or not readable reruns Phase 0, even when it also accepts the cards; show the updated sections and cards and wait again. A skipped pause still shows the coverage sections.",
     "reviewer_author_letter": "In full mode, after the decision package and its final acronym attachment are complete, write the separate author letter in the user language using the upstream template. Preserve all roadmap findings, including CORROBORATED and SINGLE-REVIEWER, and use advisory checks only in the appendix. Save both files and run ars/scripts/check_author_letter.py with --letter, --package, and --manuscript when readable; preserve the workflow's one correction pass and unavailable-check disclosures. The decision package remains the record."
   },
@@ -1189,6 +1189,62 @@
       "runner": "upstream:ars/scripts/test_retraction_status.py",
       "parity": "near",
       "execution": "hermetic"
+    },
+    {
+      "id": "v3246_manuscript_retractions",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_check_manuscript_retractions.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3246_formatter_year_numbering",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_formatter_1187.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3246_formatter_backend",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_formatter_1192_1194.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3246_formatter_cjk",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_formatter_1198.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3246_pipeline_pdf_cjk",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_pipeline_pdf_cjk_1184.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3246_located_tokens",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_located_tokens.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3246_mutation_lock",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_in_place_mutation_lock.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3246_verifier_models",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_cross_model_verification_guards.py",
+      "parity": "near",
+      "execution": "hermetic"
     }
   ],
   "known_degradations": [
@@ -1196,7 +1252,7 @@
     "Native adaptive delegation depends on the host runtime's available tools. The deterministic planner's fixed agent-team topology and all hooks remain opt-in; an inline-solo planner fallback does not forbid useful native delegation.",
     "Topology benchmark arms require a separate double opt-in. Frozen historical cohorts and measured results do not become current model defaults or automatic topology recommendations.",
     "Claude SessionStart and SubagentStop hooks are not installed automatically. The v3.18 upstream update reminder is therefore inactive; the Codex hook pack is local, safe-by-default, and must be explicitly enabled.",
-    "Claude model hints remain metadata. The gpt-6-astra launch plan and per-role model selections require host support and never mutate the current session; actual execution provenance must be recorded separately.",
+    "Claude model hints remain metadata. The gpt-6.3-astra launch plan and per-role model selections require host support and never mutate the current session; actual execution provenance must be recorded separately.",
     "ARS model tiering is classification-compatible but remains advisory unless the Codex runtime exposes explicit per-dispatch model selection.",
     "External cross-model reviewers and re-review judges require explicit API configuration plus content consent and are not silently simulated. The Codex subscription transport is citation-only and cannot substitute for them.",
     "The PDF read-integrity preflight depends on pypdf. When it is unavailable, Codex preserves the upstream UNAVAILABLE advisory instead of asserting PASS. The optional content classifier is not auto-installed and cannot alter the structural verdict.",
@@ -1209,12 +1265,13 @@
     "The v3.22.2 acronym checker reports advisory coverage over saved drafts and abstracts. Its final review attachment is outside editorial decisions, revision roadmaps, re-review criteria, and integrity gates; unavailable or partial output is not a clean result.",
     "The v3.23 sr-screener scripts and hermetic fixtures do not establish screening accuracy or live Codex reviewer independence. Codex uses emitted prompts with fresh native workers; generated Claude workflows and Sonnet/Opus config defaults are not Codex execution. Without isolated workers only disclosed quick single-reviewer triage is supported.",
     "The v3.23.1 upstream write-scope guard and timeout launcher remain inactive Claude-hook references. Codex has no PreToolUse write fence; plugin-prefixed agent normalization does not provide native Codex enforcement.",
-    "gemini-4-argon is provisional in the upstream verifier catalog; gemini-3.1-pro-preview retains its upstream validated label. No Gemini smoke script ships and no live Codex-provider validation is claimed; native Codex model selection is unchanged.",
+    "gemini-4-neon is provisional with no smoke or bakeoff. gemini-4-argon is refused before dispatch, falling back to single-model verification. Historical validated labels and measurements do not transfer to Neon.",
     "The v3.23.2 cited-version rule and mandatory Stage 2.5 rerun are prompt-level contracts. Hermetic row-carrier and content checks do not establish live Codex compliance; the upstream six-session Claude fixture is not a Codex measurement. The SessionStart systemMessage and Pi structured-prompt changes are preserved only as inactive reference integrations.",
     "The v3.24.0 review-letter attachments are advisory and unmeasured on real reviews. The suggested-reference check reports only whether an index record exists, and runs in Codex only on explicit request. The reviewer claim check's contrast gate passed gpt-6-astra through Codex, Gemini 4 Argon, and two Claude models; no other Codex model was measured; its quotation check reads only the quotation's words. The held-out panel-claim dispatcher, guard launcher, and SessionStart notice changes are inactive references in Codex.",
     "The v3.24.1 reviewer card confirmation is a prompt-level rule. The upstream lint pins its wording; whether Codex sessions stop at it is unmeasured. The claude.ai plugin-marketplace install, hyphenated plugin agent names, and legacy-name guard mapping are inactive Claude references, because Codex loads agent prompts by file path.",
     "The v3.24.2 repro_lock_reason discloses a gap and no script checks the details it names. The repro_lock drift test compares required keys, supported values, and a fixed set of wrong and edge-case values, not every possible value. Methods text generated by an earlier release keeps its old access sentence until the author corrects it.",
     "The v3.24.3-5 author letter, citation re-check, style boundaries, Tier 0 author/title rules, and premise assessment are prompt contracts, not measured Codex compliance. DOI resolver similarity alone does not meet the stronger prompt gate. Citation edits in chat outside the revision loop remain outside the Phase 7 re-check rule.",
-    "gpt-6.2-astra remains provisional as an external verifier and does not replace the native Codex model policy or inherit the gpt-6-astra panel-claim measurement. Anchored-reader Windows fallback tests do not establish a native Windows run. The one-to-four-premise pass can omit additional conditions without marking partial coverage and an empty needed set can produce an unsupported all-needed-premises-hold reading."
+    "gpt-6.3-astra remains provisional as an external verifier and does not inherit the gpt-6-astra panel-claim measurement. Anchored-reader Windows fallback tests do not establish a native Windows run. The one-to-four-premise pass can omit additional conditions without marking partial coverage and an empty needed set can produce an unsupported all-needed-premises-hold reading.",
+    "The v3.24.6 retraction check is opt-in and requires the user-written DOI list, dry-run disclosure and explicit go-ahead before network calls. It is advisory and has synthetic tests only. New writing rules, formatter repairs and E4 prompt changes remain unmeasured on live Codex sessions; held-out baseline sets are NOT_RUN."
   ]
 }

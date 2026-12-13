@@ -799,7 +799,7 @@ fi
 # ---------------------------------------------------------------------------
 # Explicit pin (never the caller's project default, which is a moving alias);
 # recorded in the sidecar `model` block below.
-AUDIT_MODEL="gpt-6-astra"
+AUDIT_MODEL="gpt-6.3-astra"
 AUDIT_REASONING_EFFORT="xhigh"
 STARTED_AT=$(_now_rfc3339_ms)
 CODEX_EXIT=0

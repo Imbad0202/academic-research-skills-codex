@@ -82,7 +82,7 @@ def codex_events(text, extra_items=()):
     return "\n".join(json.dumps(e) for e in events) + "\n"
 
 
-def gemini_body(text, finish="STOP", parts=None, version="gemini-4-argon"):
+def gemini_body(text, finish="STOP", parts=None, version=d.GEMINI_API_MODEL):
     """A generateContent response body for a reply, with a thought part."""
     parts = [{"text": "thinking", "thought": True}, {"text": text, "thoughtSignature": "sig"}] \
         if parts is None else parts
@@ -385,7 +385,7 @@ def test_a_completed_call_is_reused_only_for_the_same_prompt(tmp_path):
     assert len(calls) == 1
     with pytest.raises(d.Stop, match="no completed call"):
         d.call_model("gemini", "PROMPT", out, log, "c1", runner=runner)  # another transport
-    assert calls[0][:6] == ["codex", "exec", "-m", "gpt-6-astra", "-c", 'model_reasoning_effort="xhigh"']
+    assert calls[0][:6] == ["codex", "exec", "-m", "gpt-6.3-astra", "-c", 'model_reasoning_effort="xhigh"']
     with pytest.raises(d.Stop, match="no completed call with this prompt"):
         d.call_model("codex", "OTHER", out, log, "c1", runner=runner)
     statuses = [e["status"] for e in d.read_jsonl(log)]
@@ -451,15 +451,23 @@ def test_the_gemini_transport_runs_the_api_helper_with_the_prompt_on_stdin():
     (gemini_body("x", finish="SAFETY"), "finish reason SAFETY"),
     (gemini_body("x", parts=[{"functionCall": {"name": "f"}}]), "parts other than the reply: functionCall"),
     (gemini_body("x", version="gemini-3.8-flash"), "model version"),
+    # Argon retires 2026-12-15 and Google then routes it to Carbon (#1235): a reply
+    # from either model is not the plan's judge, so the call stops as a transport
+    # failure and writes no output file.
+    (gemini_body("x", version="gemini-4-carbon"), "model version"),
+    (gemini_body("x", version="gemini-4-argon"), "model version"),
     ('{"error": {"code": 429, "status": "RESOURCE_EXHAUSTED"}}', "API error RESOURCE_EXHAUSTED"),
-    ('{"candidates": [], "modelVersion": "gemini-4-argon"}', "0 candidates"),
+    ('{"candidates": [], "modelVersion": "gemini-4-neon"}', "0 candidates"),
     ("not json", "unreadable API response"),
 ])
 def test_a_gemini_reply_that_is_not_a_plain_answer_is_a_transport_failure(tmp_path, body, problem):
     assert d.gemini_api_answer(body)[1].startswith(problem)
     proc = subprocess.CompletedProcess([], 0, stdout=body, stderr="")
-    with pytest.raises(d.Stop, match="transport failed"):
+    with pytest.raises(d.Stop, match=r"transport failed \(" + re.escape(problem)):
         d.call_model("gemini", "P", tmp_path / "x.out", tmp_path / "calls.jsonl", "c1", runner=lambda *a, **k: proc)
+    assert not (tmp_path / "x.out").exists()
+    logged = [json.loads(line) for line in (tmp_path / "calls.jsonl").read_text().splitlines()]
+    assert logged[-1]["status"] == "failed"
 
 
 def test_a_gemini_reply_leaves_out_thought_parts():
@@ -694,11 +702,26 @@ def test_pairs_verified_through_another_transport_stop_the_build(tmp_path, small
 def test_the_plan_names_the_models_the_script_calls():
     plan = d.load_plan()
     assert plan["judge_models"]["gemini"]["api_model"] == d.GEMINI_API_MODEL
+    assert plan["amendments"][-1]["version"] == plan["plan_version"] == "11+codex.1"
     assert "gemini-api-call" in d.TRANSPORTS["gemini"]("P")[0]
     generator = d.TRANSPORTS[plan["contrast_pairs"]["generator"]["transport"]]("P")[0]
     assert f"--model={plan['contrast_pairs']['generator']['agy_model']}" in generator
     assert plan["contrast_pairs"]["verifier"]["transport"] == "codex"
     assert plan["judge_models"]["codex"]["model_id"] in d.TRANSPORTS["codex"]("P")[0]
+    assert plan["contrast_only_judges"]["claude_fable"]["model_id"] == d.CLAUDE_JUDGES["claude_fable"]
+
+
+@pytest.mark.parametrize("transport", ["codex", "claude_fable"])
+def test_new_model_targets_refuse_completed_calls_from_previous_models(tmp_path, transport):
+    """A model-name update must not relabel an earlier model's cached answer."""
+    output = tmp_path / "answer.out"
+    output.write_text("historical answer\n", encoding="utf-8")
+    log = tmp_path / "calls.jsonl"
+    d._log(log, {"call_id": "old-model", "status": "completed",
+                 "transport": transport, "prompt_sha256": d._sha("PROMPT"),
+                 "output_sha256": d._sha("historical answer\n")})
+    with pytest.raises(d.Stop, match="no completed call with this prompt, transport"):
+        d.completed_output(log, "old-model", output, "PROMPT", transport)
 
 
 def test_an_interrupted_judge_call_stops_scoring(tmp_path, small_plan, capsys):
@@ -797,7 +820,7 @@ def test_the_paid_judge_needs_a_cap_and_stops_before_a_call_over_it(tmp_path, sm
 
 def test_gemini_cost_is_logged_from_usage_and_thinking_counts_as_output(tmp_path):
     body = json.dumps({"candidates": [{"content": {"parts": [{"text": "a"}]}, "finishReason": "STOP"}],
-                       "modelVersion": "gemini-4-argon",
+                       "modelVersion": d.GEMINI_API_MODEL,
                        "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 100,
                                          "thoughtsTokenCount": 900, "totalTokenCount": 2000}})
     proc = subprocess.CompletedProcess([], 0, stdout=body, stderr="")
@@ -805,7 +828,7 @@ def test_gemini_cost_is_logged_from_usage_and_thinking_counts_as_output(tmp_path
     d.call_model("gemini", "P", log.parent / "x.out", log, "c1", runner=lambda *a, **k: proc)
     done = d.read_jsonl(log)[-1]
     assert done["transport"] == "gemini_api" and done["tokens_out"] == 1000
-    assert done["usd"] == pytest.approx(1000 * 2e-6 + 1000 * 10e-6)
+    assert done["usd"] == pytest.approx(1000 * 3e-6 + 1000 * 15e-6)
     assert d.gemini_spent(tmp_path) == pytest.approx(done["usd"])
 
 
@@ -816,7 +839,7 @@ def test_a_logged_agy_gemini_call_is_not_reused_by_the_api_judge(tmp_path):
                  "prompt_sha256": d._sha("P"), "output_sha256": d._sha("answer\n")})
     with pytest.raises(d.Stop, match="no completed call"):
         d.completed_output(log, "c1", out, "P", "gemini")
-    d._log(log, {"call_id": "c2", "sequence_index": 2, "status": "completed", "transport": "codex",
+    d._log(log, {"call_id": "c2", "sequence_index": 2, "status": "completed", "transport": d.LOG_LABELS["codex"],
                  "prompt_sha256": d._sha("P"), "output_sha256": d._sha("answer\n")})
     assert d.completed_output(log, "c2", out, "P", "codex") == "answer\n"
 
@@ -835,12 +858,12 @@ def test_only_the_gemini_helper_gets_the_key(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("body,problem", [
     (json.dumps({"error": "bad gateway"}), "API error"),
-    (json.dumps({"candidates": "x", "modelVersion": "gemini-4-argon"}), "no candidates"),
-    (json.dumps({"candidates": ["x"], "modelVersion": "gemini-4-argon"}), "unreadable candidate"),
+    (json.dumps({"candidates": "x", "modelVersion": d.GEMINI_API_MODEL}), "no candidates"),
+    (json.dumps({"candidates": ["x"], "modelVersion": d.GEMINI_API_MODEL}), "unreadable candidate"),
     (gemini_body("x", parts=[{"text": "a"}, {"text": 123}]), "a reply part without text"),
     (gemini_body("x", parts=[{"text": "a"}, {"thoughtSignature": "s"}]), "a reply part without text"),
     (gemini_body("x", parts="nope"), "unreadable reply parts"),
-    (gemini_body("x", version="gemini-4-argon-001"), "model version"),
+    (gemini_body("x", version=d.GEMINI_API_MODEL + "-001"), "model version"),
 ])
 def test_malformed_gemini_bodies_are_problems_not_crashes(body, problem):
     assert d.gemini_api_answer(body)[1].startswith(problem)
@@ -884,7 +907,7 @@ def test_the_helper_sends_the_key_only_in_the_header(monkeypatch):
     rc, out = _helper(monkeypatch, opener)
     req = opener.requests[0]
     assert rc == 0 and out == b'{"ok": 1}'
-    assert req.full_url == d.GEMINI_API_URL.format(model="gemini-4-argon") and "KEY123" not in req.full_url
+    assert req.full_url == d.GEMINI_API_URL.format(model="gemini-4-neon") and "KEY123" not in req.full_url
     assert req.get_header("X-goog-api-key") == "KEY123" and b"KEY123" not in req.data
     assert json.loads(req.data)["contents"][0]["parts"][0]["text"] == "Prompt é"
 
@@ -949,18 +972,6 @@ def test_a_second_paid_run_on_the_same_runs_directory_stops(tmp_path, small_plan
     assert not (work / "runs" / "gemini" / "run.lock").exists()  # released after the run
 
 
-def test_the_price_date_is_checked_before_each_new_paid_call_only(tmp_path, small_plan, capsys, monkeypatch):
-    work, _rc = _build(tmp_path)
-    capsys.readouterr()
-    judge = FakeJudge(honest)
-    d.run_judge("gemini", 1, work / "batches", work / "runs", runner=judge, cap_usd=50, limit=1)
-    monkeypatch.setattr(d, "_now", lambda: "2026-12-01T00:00:00+00:00")
-    d.run_judge("gemini", 1, work / "batches", work / "runs", runner=judge, cap_usd=50, limit=1)  # reuse only
-    with pytest.raises(d.Stop, match="price table"):
-        d.run_judge("gemini", 1, work / "batches", work / "runs", runner=judge, cap_usd=50, limit=2)
-    assert len(judge.calls) == 1
-
-
 @pytest.mark.parametrize("meta", [
     {}, {"promptTokenCount": 10}, {"promptTokenCount": 10, "candidatesTokenCount": 5},
     {"promptTokenCount": "bad", "totalTokenCount": 20}, {"promptTokenCount": -5, "totalTokenCount": 20},
@@ -973,20 +984,7 @@ def test_usage_that_cannot_be_priced_counts_at_the_worst_case(meta):
 
 def test_output_cost_is_total_minus_prompt():
     usage = d.gemini_usage(json.dumps({"usageMetadata": {"promptTokenCount": 10, "totalTokenCount": 210}}), 40, 800)
-    assert usage["tokens_out"] == 200 and usage["usd"] == pytest.approx(10 * 2e-6 + 200 * 10e-6)
-
-
-def test_the_price_date_is_checked_inside_a_run(tmp_path, small_plan, capsys, monkeypatch):
-    work, _rc = _build(tmp_path)
-    capsys.readouterr()
-    judge = FakeJudge(honest)
-
-    def runner(cmd, **kw):  # the date passes the price table after the first call
-        monkeypatch.setattr(d, "_now", lambda: "2026-12-01T00:00:00+00:00")
-        return judge(cmd, **kw)
-    with pytest.raises(d.Stop, match="price table"):
-        d.run_judge("gemini", 1, work / "batches", work / "runs", runner=runner, cap_usd=50, limit=2)
-    assert len(judge.calls) == 1
+    assert usage["tokens_out"] == 200 and usage["usd"] == pytest.approx(10 * 3e-6 + 200 * 15e-6)
 
 
 def test_an_http_error_whose_body_cannot_be_read_still_fails_cleanly(monkeypatch, capsys):
@@ -1139,9 +1137,9 @@ def test_a_resume_stops_on_a_first_output_with_no_completed_call(tmp_path, small
 @pytest.mark.parametrize("candidate", [
     {"finishReason": "MAX_TOKENS"}, {"finishReason": "MAX_TOKENS", "content": {"role": "model"}}])
 def test_a_max_tokens_reply_without_content_is_resent_too(candidate):
-    body = json.dumps({"candidates": [candidate], "modelVersion": "gemini-4-argon"})
+    body = json.dumps({"candidates": [candidate], "modelVersion": d.GEMINI_API_MODEL})
     assert d.gemini_api_answer(body)[1] == d.MAX_TOKENS_FAILURE
-    stop = json.dumps({"candidates": [{"finishReason": "STOP"}], "modelVersion": "gemini-4-argon"})
+    stop = json.dumps({"candidates": [{"finishReason": "STOP"}], "modelVersion": d.GEMINI_API_MODEL})
     assert d.gemini_api_answer(stop)[1] == "unreadable reply parts"
 
 
@@ -1155,7 +1153,7 @@ def test_a_malformed_response_is_resent_once_and_safety_is_not_resendable(tmp_pa
         if n["calls"] == 1:
             body = json.dumps({"candidates": [{"finishReason": "MALFORMED_RESPONSE", "index": 0,
                                                "content": {"parts": [{"text": "", "thoughtSignature": "s"}]}}],
-                               "modelVersion": "gemini-4-argon",
+                               "modelVersion": d.GEMINI_API_MODEL,
                                "usageMetadata": {"promptTokenCount": 10, "totalTokenCount": 10}})
             return subprocess.CompletedProcess(cmd, 0, stdout=body, stderr="")
         return good(cmd, **kw)
@@ -1163,7 +1161,7 @@ def test_a_malformed_response_is_resent_once_and_safety_is_not_resendable(tmp_pa
     log = work / "runs" / "gemini" / "r1" / "calls.jsonl"
     assert [e["call_id"] for e in d.read_jsonl(log) if e["status"] == "completed"] == ["gemini-r1-b001-a1-r"]
     assert d.gemini_api_answer(json.dumps({"candidates": [{"finishReason": "MALFORMED_RESPONSE"}],
-                                           "modelVersion": "gemini-4-argon"}))[1] == "finish reason MALFORMED_RESPONSE"
+                                           "modelVersion": d.GEMINI_API_MODEL}))[1] == "finish reason MALFORMED_RESPONSE"
     assert "finish reason SAFETY" not in d.RESEND_FAILURES
 
 
@@ -1172,7 +1170,7 @@ def test_a_second_malformed_response_names_its_reason_and_stops(tmp_path, small_
     capsys.readouterr()
 
     def runner(cmd, **kw):
-        body = json.dumps({"candidates": [{"finishReason": "MALFORMED_RESPONSE"}], "modelVersion": "gemini-4-argon"})
+        body = json.dumps({"candidates": [{"finishReason": "MALFORMED_RESPONSE"}], "modelVersion": d.GEMINI_API_MODEL})
         return subprocess.CompletedProcess(cmd, 0, stdout=body, stderr="")
     with pytest.raises(d.Stop):
         d.run_judge("gemini", 1, work / "batches", work / "runs", runner=runner, cap_usd=50, limit=1)
@@ -1188,7 +1186,7 @@ def test_a_resumed_run_names_both_failure_reasons(tmp_path, small_plan, capsys):
     def runner(cmd, **kw):
         n["calls"] += 1
         reason = "MALFORMED_RESPONSE" if n["calls"] == 1 else "MAX_TOKENS"
-        body = json.dumps({"candidates": [{"finishReason": reason}], "modelVersion": "gemini-4-argon"})
+        body = json.dumps({"candidates": [{"finishReason": reason}], "modelVersion": d.GEMINI_API_MODEL})
         return subprocess.CompletedProcess(cmd, 0, stdout=body, stderr="")
     with pytest.raises(d.Stop, match="MAX_TOKENS"):
         d.run_judge("gemini", 1, work / "batches", work / "runs", runner=runner, cap_usd=50, limit=1)
@@ -1238,13 +1236,6 @@ def test_the_helper_refuses_an_oversized_body(monkeypatch, capsys):
     monkeypatch.setattr(d, "RESPONSE_MAX_BYTES", 10)
     rc, out = _helper(monkeypatch, _Opener(_Response(b"x" * 11)))
     assert rc == 1 and out == b"" and "over 10 bytes" in capsys.readouterr().err
-
-
-def test_the_helper_checks_the_price_date(monkeypatch, capsys):
-    monkeypatch.setattr(d, "_now", lambda: "2026-12-01T00:00:00+00:00")
-    opener = _Opener(_Response(b"{}"))
-    rc, _out = _helper(monkeypatch, opener)
-    assert rc == 3 and opener.requests == [] and "price table" in capsys.readouterr().err
 
 
 def test_an_oversized_stream_saves_nothing(tmp_path, monkeypatch):
@@ -1670,4 +1661,4 @@ def test_the_plan_names_the_claude_contrast_judges():
     plan = d.load_plan()
     named = plan["contrast_only_judges"]
     assert {j: named[j]["model_id"] for j in d.CLAUDE_JUDGES} == d.CLAUDE_JUDGES
-    assert plan["amendments"][-1]["version"] == plan["plan_version"] == "10"
+    assert "claude-opus-5-5" in next(a for a in plan["amendments"] if a["version"] == "10")["change"]

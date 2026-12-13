@@ -1,5 +1,13 @@
 # Panel claim factuality (#1002)
 
+> **Codex distribution amendment 11+codex.1 (2026-12-13), NOT_RUN:** new
+> Codex judge/verifier calls target `gpt-6.3-astra`; new Fable contrast calls
+> target `claude-fable-5-2`. Their log labels reject completed calls from the
+> previous targets. Use fresh work directories and rerun the contrast gate.
+> The upstream plan history and measured results below keep their original
+> identities; they do not establish performance for these newer models.
+
+
 How often does a weakness that the review panel states about a manuscript
 contradict the manuscript itself? This suite measures that rate on the panels
 the E4 suite already ran (`../reviewer_seeded_defects/runs/`), before ARS adds
@@ -18,7 +26,8 @@ Suite class: `llm_judged` (`../suite_registry.json`). Status: run once (plan ver
 - **Verdicts**: `true`, `false`, or `not_verifiable` per `rubric.md`. Only a
   claim that the manuscript text positively contradicts is `false`.
 - **Judges**: two model families (`gpt-6-astra` through codex,
-  `gemini-4-argon` at medium thinking through the Gemini API), each reading every batch twice.
+  `gemini-4-neon` at medium thinking through the Gemini API from plan version 11;
+  `gemini-4-argon` in the version 8 run), each reading every batch twice.
 - **Contrast gate**: before a judge's claim verdicts count, it must find at
   least 95% of the false contrast sentences and call at most 5% of the
   accurate ones false (`PREREGISTRATION.md`, Decoys).
@@ -57,11 +66,15 @@ repository. Raw outputs are written once and never overwritten.
    entry stops the run (`PREREGISTRATION.md`, Arms).
 5. Pilot: three batches per judge, replicate 1, with
    `run --judge <codex|gemini> --replicate 1 --batches $W/batches --out $W/runs --limit 3`.
-   The Gemini judge is paid: set `GEMINI_API_KEY` and give `--cap-usd`; the cap
-   covers every Gemini call logged under `--out`. A rebuild after a plan change
+   The Gemini judge is paid. Before each paid Gemini run, the pilot and each
+   full-run replicate included, read Google's pricing page again, and also
+   before approving the full-run cap; a changed rate updates the price table in
+   the script as a plan amendment. Set `GEMINI_API_KEY` and give `--cap-usd`;
+   the cap covers every Gemini call logged under `--out`. A rebuild after a plan change
    that keeps the prompts takes `--match-manifest <earlier build_manifest.json>`.
-   A run stops at the first transport failure, or at an output still
-   unreadable after one retry. Report time and usage; the maintainer approves
+   A run stops at the first transport failure (a Gemini call that ends with
+   `MAX_TOKENS` or `MALFORMED_RESPONSE` is first sent once more), or at an
+   output still unreadable after one retry. Report time and usage; the maintainer approves
    the full run.
 6. Full run: both judges, replicates 1 and 2.
 7. Score: `score --batches $W/batches --runs $W/runs --out $W/score --seat-key $W/claims/key.jsonl`.

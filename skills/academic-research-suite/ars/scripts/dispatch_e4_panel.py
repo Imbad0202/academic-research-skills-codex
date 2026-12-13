@@ -27,7 +27,7 @@ harness still asks the panel for no judgment and renders none itself.
 
 Run:
   python3 scripts/dispatch_e4_panel.py --fixture ms00_clean --condition post \\
-      --replicate 1 --work-dir /tmp/e4-run --model claude-opus-5
+      --replicate 1 --work-dir /tmp/e4-run --model claude-opus-5-5
 """
 from __future__ import annotations
 
@@ -2744,7 +2744,7 @@ def _run_cli(argv=None) -> int:
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--date", required=True,
                         help="ISO date recorded in the run record")
-    parser.add_argument("--model", default="claude-opus-5")
+    parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--effort", default="xhigh")
     parser.add_argument("--set-root", type=Path, default=SET_ROOT)
     parser.add_argument(

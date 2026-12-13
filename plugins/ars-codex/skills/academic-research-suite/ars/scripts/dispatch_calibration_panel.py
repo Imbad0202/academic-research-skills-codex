@@ -833,7 +833,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--corpus-dir", default=str(SUITE_DIR))
     parser.add_argument("--pdf-cache")
     parser.add_argument("--work-dir", required=True)
-    parser.add_argument("--model", default="claude-fable-5-1")
+    parser.add_argument("--model", default="claude-fable-5-2")
     parser.add_argument("--effort", default="xhigh")
     parser.add_argument("--date")
     parser.add_argument("--generated-at", dest="generated_at", required=True)

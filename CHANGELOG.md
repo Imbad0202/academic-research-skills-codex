@@ -4,6 +4,25 @@ All notable changes to the Codex package are documented here.
 
 ## Unreleased
 
+## [3.24.6] - 2026-12-13
+
+- Synced upstream ARS v3.24.6 at
+  `b6452dd7294ca0c34eded07bc8e5fac723528359`, preserving the single Codex router,
+  WORKFLOW path adaptations and separately pinned experiment-agent. Adopted the
+  upstream strengthening of the earlier Codex E4 disclosure/anchor fix.
+- Updated new-session and planner defaults to `gpt-6.3-astra`, external verifier
+  recommendations to GPT-6.3 Astra and Gemini 4 Neon, and optional Fable guidance
+  to `claude-fable-5-2`; the optional E4 runner uses `claude-opus-5-5`.
+  Refuse Argon before dispatch. Retained historical
+  model identities and measurement limits; no live provider evaluation was run.
+- Added the explicit DOI-list retraction check with preview and user go-ahead
+  before network calls; adopted supported-share writing rules and non-blocking
+  focus/connection checks. New held-out baselines remain NOT_RUN.
+- Synced formatter backend, year/numbering/CJK repairs, resolver unavailable
+  states, Unicode-sign token checks, run-ledger and reviewer provenance repairs.
+  Updated package metadata, current documentation, validation catalog, content
+  locks and the materialized plugin mirror. Pi and Claude hooks remain inactive.
+
 ## [3.24.5+codex.1] - 2026-11-26
 
 - The E4 methodology reviewer now receives the evidence-anchor grammar inside

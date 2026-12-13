@@ -3,10 +3,13 @@
 Applies to the Codex router and its inline or delegated ARS roles. Model settings
 are execution choices, not evidence of research validity. Source review and
 retirement decisions are recorded in [the September audit](audits/2026-09-06-model-alignment.md).
+Current model IDs and their evidence limits are recorded in the
+[December currency check](audits/2026-12-13-model-currency.md); the earlier
+system-card audit does not establish behavior for the newer models.
 
 ## Model selection
 
-- Primary target: `gpt-6-astra`. The repository's `.codex/config.toml` selects it
+- Primary target: `gpt-6.3-astra`. The repository's `.codex/config.toml` selects it
   with `xhigh` for new, trusted project sessions. Installed plugins do not install
   that project config. The active session and explicit user choices take priority;
   loading a skill never changes a running model.
@@ -19,7 +22,9 @@ retirement decisions are recorded in [the September audit](audits/2026-09-06-mod
   metadata work and scoping. These are starting points, not measured ARS optima.
   Preserve the user's budget and effort choice. Raise effort for unresolved
   reasoning difficulty; give source retrieval or rendering failures better tools.
-- Codex advertises `low`, `medium`, `high`, `xhigh`, `max`, and `ultra` for Astra.
+- This planner supports Codex's `low`, `medium`, `high`, `xhigh`, `max`, and `ultra`
+  selections for Astra. The current catalog also lists `persistent`, a separate
+  long-running mode that this fixed-effort planner does not configure.
   `max` and `ultra` are optional; `ultra` includes automatic delegation and is
   unsuitable for a transport that forbids child agents. The Responses API lists
   only `low` through `max`; never pass Codex-only `ultra` or `none`/`minimal` there.
@@ -94,20 +99,20 @@ the active workflow or user actually needs them.
 This package runs in Codex. Vendored references to a primary Claude session do
 not instantiate an Anthropic API client. The Claude CLI evaluation runners are
 separate opt-in measurement tools; historical run identities remain unchanged.
-For an explicitly configured Claude surface, target `claude-fable-5-1` for the
-requested Fable alignment, keep adaptive thinking enabled and use supported
+For an explicitly configured Fable surface, target `claude-fable-5-2`,
+keep adaptive thinking enabled and use supported
 effort settings for that surface. A system card is not an API configuration spec.
 
-Fable and Mythos share weights with different safeguards and access conditions.
-Never use Mythos as an automatic fallback. Keep refusals/interventions visible
+The September audit's Fable 5.1/Mythos relationship is historical and does not
+establish a relationship for Fable 5.2. Never use Mythos as an automatic fallback.
+Keep refusals/interventions visible
 and record the requested versus served model when observable. Do not invent
 fallback provenance. Model quality does not remove source verification,
 scientific uncertainty, experiment reproducibility or human authority boundaries.
 
 ## Configuration sources
 
-Verified 2026-09-06: [Astra API model](https://developers.openai.com/api/docs/models/gpt-6-astra),
-[Astra migration guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra),
-and [Fable 5.1 API model](https://platform.claude.com/docs/en/models/fable-5-1/overview).
-Codex-only values were checked against the local Codex 0.153.4 model catalog;
+Verified 2026-12-13: [GPT-6.3 Astra API model](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+and [Claude model IDs](https://platform.claude.com/docs/en/models/overview).
+Codex-only values were checked against the local Codex 0.177.4 model catalog;
 availability for a different account/runtime must be observed there.

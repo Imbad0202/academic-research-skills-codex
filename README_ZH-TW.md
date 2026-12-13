@@ -1,6 +1,6 @@
 # ARS-Codex
 
-[![Version](https://img.shields.io/badge/version-v3.24.5%2Bcodex.1-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-v3.24.6-blue)](VERSION)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20784820-blue)](https://doi.org/10.5281/zenodo.20784820)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
@@ -45,7 +45,7 @@ skills/academic-research-suite/
 
 ## 版本控制
 
-此 ARS-Codex 套件版本為 `3.24.5+codex.1`。倉庫根目錄的 `VERSION` 檔案、
+此 ARS-Codex 套件版本為 `3.24.6`。倉庫根目錄的 `VERSION` 檔案、
 `skills/academic-research-suite/SKILL.md` 的 metadata 版本，
 以及 `skills/academic-research-suite/manifest.json` 的 `adapter_version`
 均記錄完整套件版號。自 `3.22.0` 起，基礎版號跟隨上游，Codex 專屬修補版加上 `+codex.N`。舊有 `0.1.x` 紀錄保留原版號。
@@ -53,14 +53,16 @@ skills/academic-research-suite/
 
 套件層級的變更摘要記錄在 [`CHANGELOG.md`](CHANGELOG.md) 中。
 
-目前內嵌的 ARS 原始碼對齊 **v3.24.5**：
-`Imbad0202/academic-research-skills@74453f859a4625954e5d2a7dd30c5d716842d060`。
-本次包含上游 v3.24.3–5：新增與決策套件並列的使用者語言審查信，保留未達共識門檻的
+目前內嵌的 ARS 原始碼對齊 **v3.24.6**：
+`Imbad0202/academic-research-skills@b6452dd7294ca0c34eded07bc8e5fac723528359`。
+本版更新 GPT-6.3 Astra 與 Gemini 4 Neon 建議，新增由使用者提供 DOI 清單的選用撤稿檢查，
+並納入比例敘述依據、寫作聚焦與銜接檢查，以及格式、文獻查詢、reviewer、ledger 與來源追蹤修正。
+撤稿查詢須先顯示 dry-run 清單，再由使用者明確同意執行。先前版本功能包括：新增與決策套件並列的使用者語言審查信，保留未達共識門檻的
 roadmap 意見，改善中日文 Phase 1 檢查與 Zotero／Obsidian 匯入驗證。
 獨立 citation-check 與 revision 僅回報問題；full 模式在修訂循環更動引用後，於 Phase 7 前
 重新檢查引用。格式轉換保留已回報的不一致項目與警示，並套用目標格式。
 文獻查詢修正空標題、撤稿日期歧義及異常 HTTP 回應；論點前提檢查須由使用者明確提出，
-並保留上游列明的限制。`gpt-6.2-astra` 是上游暫定的跨模型驗證建議，與 Codex 原生模型策略分開。
+並保留上游列明的限制。`gpt-6.3-astra` 是上游暫定的跨模型驗證建議，與 Codex 原生模型策略分開。
 本版沒有新增 workflow。提示規則在真實 Codex 工作階段的效果尚未量測；
 Windows 替代路徑的隔離測試不代表 Windows 原生執行驗證。Claude hooks 與稽核資料仍供參考。
 輸出語言配對目前僅支援 `zh-tw-en`。
@@ -68,7 +70,7 @@ Windows 替代路徑的隔離測試不代表 Windows 原生執行驗證。Claude
 ## 模型與執行方式
 
 本 checkout 的 [project 設定](.codex/config.toml) 為新開且信任此專案的
-Codex session 選用 `gpt-6-astra` 與 `xhigh` reasoning。安裝 skill 不會複製
+Codex session 選用 `gpt-6.3-astra` 與 `xhigh` reasoning。安裝 skill 不會複製
 此設定，也無法切換已執行中的 session。Planner 對例行任務建議 `medium`、
 複雜任務建議 `xhigh`；這是起始策略，尚非實測最佳設定。`ultra` 僅供 Codex
 中明確選用的高難度工作使用，contained citation transport 會拒絕此設定。
@@ -327,10 +329,10 @@ ARS 最初是為 Claude Code 撰寫的。在此 Codex 套件中：
 - 如果引用、來源、統計數據或期刊政策無法驗證，Codex 應將其標記為未驗證，
   而非虛構支持內容。
 
-### ARS v3.24.5 功能對等
+### ARS v3.24.6 功能對等
 
-本套件在 Codex 具有對等概念之處，適配上游 ARS `v3.24.5`
-（`74453f859a4625954e5d2a7dd30c5d716842d060`），並記錄模型與 runtime overlay。
+本套件在 Codex 具有對等概念之處，適配上游 ARS `v3.24.6`
+（`b6452dd7294ca0c34eded07bc8e5fac723528359`），並記錄模型與 runtime overlay。
 
 Codex adapter 對書目網路行為採以下明確邊界：
 
@@ -386,10 +388,10 @@ Codex adapter 對書目網路行為採以下明確邊界：
 
 ```bash
 export OPENAI_API_KEY="<your-openai-api-key>"
-export ARS_CROSS_MODEL="gpt-6-astra"
+export ARS_CROSS_MODEL="gpt-6.3-astra"
 ```
 
-`gpt-6-astra` 在兩種驗證 transport 仍為 provisional。GPT session 使用 GPT
+`gpt-6.3-astra` 在兩種驗證 transport 仍為 provisional。GPT session 使用 GPT
 驗證者屬同家族的另一個執行個體，不代表跨家族驗證；provider、內容與費用
 同意仍然適用。
 

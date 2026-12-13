@@ -14,7 +14,7 @@ description: >
   /ars-unmark-read, /ars-cache-invalidate, /ars-rebuttal-audit, /ars-full.
   Prompts, references, templates, and contracts live under ars/.
 metadata:
-  version: "3.24.5+codex.1"
+  version: "3.24.6"
   upstream_suite: "academic-research-skills"
   codex_adapter: true
 allowed-tools: Read, Glob, Grep, WebSearch, Bash(uv *), Bash(python *), Bash(python3 *)
@@ -27,7 +27,7 @@ This is a Codex adapter for the ARS suite. The vendored ARS content lives under
 
 ## Versioning
 
-This Codex package is version `3.24.5+codex.1`. The repo-root `VERSION`, this
+This Codex package is version `3.24.6`. The repo-root `VERSION`, this
 `SKILL.md` metadata version, and `manifest.json` `adapter_version` must match.
 The base version matches the vendored ARS suite. A `+codex.N` suffix identifies a Codex-specific build.
 The exact upstream version, tag, and commit are recorded in `manifest.json`;
@@ -210,7 +210,7 @@ tell the user to use the plain alias form, for example `ars-plan my topic`.
 
 ## Model and Execution Policy
 
-Use GPT-6 Astra (`gpt-6-astra`) for new Codex research sessions and supported
+Use GPT-6.3 Astra (`gpt-6.3-astra`) for new Codex research sessions and supported
 explicit dispatches. Preserve an explicit user/runtime model choice. A skill
 cannot change an already-running session; report the actual model when known
 and never present a planned model as observed execution. Read
@@ -281,6 +281,31 @@ The canonical upstream network map remains available at
 `ars/docs/DATA_FLOWS.md`; this section is the Codex adapter override for when
 those flows are actually launched here.
 
+### ARS v3.24.6 Updates
+
+- **Retraction list:** `ars/scripts/check_manuscript_retractions.py check --list`
+  reads only a user-written DOI list. In a review, first show the outgoing DOIs
+  with `--dry-run` and wait for the user to say when to run the network lookup.
+  Do not automatically extract a manuscript's DOIs or launch this from a review
+  request alone. Append the advisory report after the reviewer claim check and
+  before the final acronym check; it does not change the editorial decision.
+- **Writing:** state a share only when the source reports it or supplies counts
+  establishing the sentence's exact whole group and qualifying members. When a
+  needed share is unsupported, report the available figures and add
+  `[MATERIAL GAP: ...]`. The focus and connection writing checks are non-blocking.
+- **Formatting:** choose the bibliography backend from the generated LaTeX,
+  preserve full-mode uncited entries, and load `xeCJK` only for CJK content.
+  Follow the formatter's numbering, year placement, font and PDF fallback rules.
+- **Models:** target `gpt-6.3-astra` for new Codex plans; the optional external
+  recommendations are `gpt-6.3-astra` and `gemini-4-neon`, both provisional.
+  The guard refuses `gemini-4-argon` before dispatch. Historical model
+  measurements do not transfer to these targets; explicit selections and
+  provider/content/cost consent remain in force.
+- **Execution boundaries:** reviewer disclosure/anchor repairs now use the
+  strengthened upstream wording. Pi and Claude hook changes stay inactive
+  references. New held-out sets remain `NOT_RUN`; static tests establish prompt
+  conformance only, not live Codex compliance or native Windows behavior.
+
 ### ARS v3.24.5 Citation, Review, and Formatter Repairs
 
 - **Citation output:** standalone `citation-check` and `revision` report findings
@@ -317,7 +342,7 @@ those flows are actually launched here.
   formal research-ethics or human-subjects protection review of the study, using
   the user's words naming the body.
   The Activation gate in `committee_correspondence_protocol.md` decides which comments this variant covers and what to quote from the user before taking it; comments that the gate excludes take normal `revision-coach` (#907).
-- **Runtime limits:** `gpt-6.2-astra` is the upstream provisional OpenAI verifier
+- **Runtime limits:** `gpt-6.3-astra` is the upstream provisional OpenAI verifier
   recommendation, separate from native Codex model policy and still subject to
   provider/content/cost consent. Upstream Claude audits and SessionStart repairs
   remain reference material. Anchored file readers include a Windows fallback;
@@ -366,8 +391,9 @@ those flows are actually launched here.
 
 - **Order:** after `check_panel_synthesis.py` passes and any consented
   cross-model decision check has written, the dispatching session appends the
-  suggested-reference check, then the reviewer claim check, then the acronym
-  check, which stays the letter's last section. Follow
+  suggested-reference check, then the reviewer claim check, then the v3.24.6
+  opt-in retraction check (or its did-not-run line), then the acronym check,
+  which stays the letter's last section. Follow
   `ars/academic-paper-reviewer/WORKFLOW.md` for the exact commands and wording.
 - **Suggested-reference check (#1001):** Reviewer 2 and Reviewer 3 still emit
   their `yaml suggested-references` blocks. The network trigger is the

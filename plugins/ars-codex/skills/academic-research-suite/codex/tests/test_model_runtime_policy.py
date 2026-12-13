@@ -36,11 +36,11 @@ def planner():
 def test_route_policy_selects_effort_without_reusing_claude_frontmatter(task_request, effort):
     plan = planner().plan_request(task_request, env={})
     model = plan["model_plan"]
-    assert model["target_model"] == "gpt-6-astra"
+    assert model["target_model"] == "gpt-6.3-astra"
     assert model["target_reasoning_effort"] == effort
     assert model["quality_policy_evidence"] == "repository_policy_not_measured_optimum"
     assert model["launch_argv"] == [
-        "codex", "--model", "gpt-6-astra", "-c", f'model_reasoning_effort="{effort}"'
+        "codex", "--model", "gpt-6.3-astra", "-c", f'model_reasoning_effort="{effort}"'
     ]
 
 
@@ -115,7 +115,7 @@ def test_caller_observation_never_becomes_target_or_execution_attestation():
         "ars-reviewer review this manuscript",
         env={"ARS_CODEX_ACTIVE_MODEL": "gpt-5.6-sol", "ARS_CODEX_ACTIVE_REASONING_EFFORT": "low"},
     )["model_plan"]
-    assert model["target_model"] == "gpt-6-astra"
+    assert model["target_model"] == "gpt-6.3-astra"
     assert model["target_reasoning_effort"] == "xhigh"
     assert model["current_runtime_observation"] == {
         "model": "gpt-5.6-sol",

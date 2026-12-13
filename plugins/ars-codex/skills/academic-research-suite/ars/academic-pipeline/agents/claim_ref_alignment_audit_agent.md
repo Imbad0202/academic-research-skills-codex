@@ -87,7 +87,7 @@ Configuration (`claim_audit_config` block in `academic-pipeline/WORKFLOW.md` mod
 
 The dispatcher supplies the judge's execution identity; this field never
 selects a model by itself or proves what a provider served. For a confirmed
-Astra/xhigh judge, for example, use `gpt-6-astra-xhigh`. On a provider fallback,
+Astra/xhigh judge, for example, use `gpt-6.3-astra-xhigh`. On a provider fallback,
 update the identity before reusing any cache; if the actual judge cannot be
 established, retain `unknown` so no verdict is reused across runs. The callback resolves
 its own runtime and must not send `unknown` as a provider model id.

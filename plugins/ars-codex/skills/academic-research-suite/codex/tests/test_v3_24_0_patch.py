@@ -32,7 +32,7 @@ def test_reviewer_claim_check_requires_an_isolated_worker():
     assert "`ARS_PANEL_CLAIM_CHECK=0`" in section
     assert "no tools, browsing, file access, or inherited conversation" in section
     assert "never judge the findings inline" in section
-    assert "acronym\n  check, which stays the letter's last section" in section
+    assert "acronym check, which stays the letter's last section" in " ".join(section.split())
 
 
 def _letter_template_headings(template: str) -> list[str]:
@@ -89,11 +89,11 @@ def test_held_out_dispatcher_is_inactive_and_hermetic_tests_are_gates():
     rule = runtime["agent_team_rules"]["review_letter_attachments"]
     for required in (
         "after any consented cross-model decision check",
-        "suggested-reference check, then the reviewer claim check, before the final acronym check",
+        "suggested-reference check, then the reviewer claim check, then the opt-in DOI-list retraction check (or its did-not-run line), before the final acronym check",
         "only on an explicit user request",
         "ARS_PANEL_CLAIM_CHECK=0",
         "fresh, tool-less native worker",
         "never judged inline",
-        "Neither attachment feeds the decision",
+        "No attachment feeds the decision",
     ):
         assert required in rule, required

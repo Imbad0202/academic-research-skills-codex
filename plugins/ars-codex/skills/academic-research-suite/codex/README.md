@@ -69,15 +69,17 @@ closed. No experiment changes the native adaptive policy or writes routing state
   envelopes, per-run resource receipts, held-out adjudications, and the local
   go/no-go report.
 
-## ARS v3.24.5 Sync
+## ARS v3.24.6 Sync
 
-The v3.24.3–5 patches add the user-language author letter, below-consensus
-roadmap levels, CJK-aware Phase 1 checks, validated imports, anchored readers,
-and citation/formatter repairs. The root router carries their Codex execution
-boundaries. `gpt-6.2-astra` is the upstream provisional cross-model verifier
-recommendation; the native Codex model policy is separate. Prompt conformance
-checks and fallback fixtures do not establish live-model or native Windows
-behavior. Claude setup/control docs remain unchanged upstream references.
+The v3.24.6 patch adds an opt-in DOI-list retraction check, supported-share
+writing rules, non-blocking focus/connection checks, and formatter, resolver,
+reviewer, ledger and provenance repairs. The root router keeps the retraction
+check behind a user-written list, dry-run preview and explicit go-ahead.
+`gpt-6.3-astra` is the native Codex target and provisional OpenAI verifier;
+`gemini-4-neon` is the provisional Google verifier. Argon is refused
+before dispatch. Historical measurements do not transfer to these targets.
+Prompt conformance and fallback fixtures do not establish live-model or native
+Windows behavior. Pi and Claude hooks remain inactive upstream references.
 
 ## Agent-Team Semantics
 
@@ -95,11 +97,11 @@ Instead it provides an explicit Codex orchestration contract:
 - synthesis preserves minority and dissenting findings unless resolved by
   evidence and severity;
 - pipeline orchestration stops at requested checkpoints;
-- new project sessions target `gpt-6-astra` with `xhigh`; the planner recommends
+- new project sessions target `gpt-6.3-astra` with `xhigh`; the planner recommends
   `medium` for routine work and `xhigh` for complex judgement, preserves explicit
   choices, and distinguishes requested settings from observed execution;
   upstream `sonnet` hints do not select a Codex model;
-- `gemini-4-argon` is the upstream provisional Google verifier recommendation,
+- `gemini-4-neon` is the upstream provisional Google verifier recommendation,
   while `gemini-3.1-pro-preview` retains its upstream validated status; no Gemini
   smoke script ships and no live Codex-provider validation is claimed;
 - Phase E checks only the manuscript's cited version and requests that version's
@@ -119,7 +121,7 @@ Instead it provides an explicit Codex orchestration contract:
   changes are inactive Claude references; Codex loads prompts by file path;
 - an `experiment_provenance[]` entry may use `repro_lock: null` with a reason, and
   `check_repro_lock.py` now fails required values that break their field rule;
-- ARS v3.24.5 retains model tiering as advisory metadata; it is applied only
+- ARS v3.24.6 retains model tiering as advisory metadata; it is applied only
   when a Codex runtime provides explicit per-dispatch model selection;
 - the upstream write-scope guard's plugin-prefix and Windows timeout repairs
   remain inactive Claude-hook references; Codex has no `PreToolUse` write

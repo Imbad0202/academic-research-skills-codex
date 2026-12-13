@@ -1,6 +1,6 @@
 # ARS-Codex
 
-[![Version](https://img.shields.io/badge/version-v3.24.5%2Bcodex.1-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-v3.24.6-blue)](VERSION)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20784820-blue)](https://doi.org/10.5281/zenodo.20784820)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
@@ -38,26 +38,29 @@ Claude Code ネイティブのスキルレイアウト、Claude 固有の agent-
 
 ## バージョニング
 
-この ARS-Codex パッケージのバージョンは `3.24.5+codex.1` です。リポジトリルートの `VERSION` ファイル、`skills/academic-research-suite/SKILL.md` のメタデータバージョン、および `skills/academic-research-suite/manifest.json` の `adapter_version` は、完全なパッケージバージョンを示します。`3.22.0` 以降、基本バージョンは上流に合わせ、Codex 固有の修正版には `+codex.N` を付けます。過去の `0.1.x` 番号は履歴として保持します。上流のバージョン、tag、完全な commit は `manifest.source_repositories[]` に記録します。
+この ARS-Codex パッケージのバージョンは `3.24.6` です。リポジトリルートの `VERSION` ファイル、`skills/academic-research-suite/SKILL.md` のメタデータバージョン、および `skills/academic-research-suite/manifest.json` の `adapter_version` は、完全なパッケージバージョンを示します。`3.22.0` 以降、基本バージョンは上流に合わせ、Codex 固有の修正版には `+codex.N` を付けます。過去の `0.1.x` 番号は履歴として保持します。上流のバージョン、tag、完全な commit は `manifest.source_repositories[]` に記録します。
 
 パッケージレベルの変更内容は [`CHANGELOG.md`](CHANGELOG.md) にまとめられています。
 
-ベンダリングした ARS は **v3.24.5**、`Imbad0202/academic-research-skills@74453f859a4625954e5d2a7dd30c5d716842d060`。
-今回の同期には上流 v3.24.3–5 が含まれます。決定パッケージに加えて利用者の言語による
+ベンダリングした ARS は **v3.24.6**、`Imbad0202/academic-research-skills@b6452dd7294ca0c34eded07bc8e5fac723528359`。
+本版は GPT-6.3 Astra と Gemini 4 Neon の推奨を更新し、利用者が用意した DOI 一覧の
+任意の撤回チェック、割合の根拠確認、非ブロッキングの焦点・接続チェックを追加します。
+書式、文献照合、reviewer、ledger、来歴の修正も含みます。撤回照合は dry-run の表示後、
+利用者が実行に同意してから行います。従来の機能として、決定パッケージに加えて利用者の言語による
 著者宛てレターを出力し、合意基準に達しない roadmap の指摘も残します。中日文の Phase 1
 チェックと Zotero／Obsidian の入力検証を改善します。単独の citation-check と revision は
 指摘を報告し、原稿を書き換えません。full モードでは改訂ループで引用が変わった場合、
 Phase 7 の前に再検証します。変換時は報告済みの不整合を警告とともに保持し、対象書式を適用します。
 文献照合では空のタイトル、撤回通知の日付の曖昧さ、不正な HTTP 応答を扱います。
 主張の前提チェックは明示的な依頼時のみ行い、上流で記載された制約を保持します。
-`gpt-6.2-astra` は上流の暫定的なクロスモデル検証推奨であり、Codex のモデル方針とは別です。
+`gpt-6.3-astra` は上流の暫定的なクロスモデル検証推奨であり、Codex のモデル方針とは別です。
 新しい workflow はありません。プロンプト変更の実際の Codex 実行への効果は未測定です。
 Windows 代替経路の隔離テストは Windows 上の実行検証ではありません。Claude hooks と監査は参考資料です。
 出力言語ペアは引き続き `zh-tw-en` のみです。
 
 ## モデルと実行方式
 
-この checkout の [project 設定](.codex/config.toml) は、プロジェクトを信頼した新しい Codex session で `gpt-6-astra` と `xhigh` reasoning を選びます。skill のインストールではこの設定はコピーされず、実行中の session のモデルも変更できません。Planner は通常の作業に `medium`、複雑な作業に `xhigh` を提案します。これは初期方針であり、最適と実測された設定ではありません。`ultra` は Codex で明示的に選ぶ難しい作業向けで、contained citation transport は拒否します。
+この checkout の [project 設定](.codex/config.toml) は、プロジェクトを信頼した新しい Codex session で `gpt-6.3-astra` と `xhigh` reasoning を選びます。skill のインストールではこの設定はコピーされず、実行中の session のモデルも変更できません。Planner は通常の作業に `medium`、複雑な作業に `xhigh` を提案します。これは初期方針であり、最適と実測された設定ではありません。`ultra` は Codex で明示的に選ぶ難しい作業向けで、contained citation transport は拒否します。
 
 標準はネイティブの適応的な実行です。独立した作業を必要に応じて範囲の明確な subagent に渡し、lead agent も他の作業を続けます。固定 full-runtime topology と hooks は引き続き opt-in です。[モデル実行方針](skills/academic-research-suite/codex/model-runtime-policy.md)と[システムカード対応監査](skills/academic-research-suite/codex/audits/2026-09-06-model-alignment.md)を参照してください。
 
@@ -283,9 +286,9 @@ ARS は元々 Claude Code 向けに作成されました。この Codex パッ�
 - アップストリームの「fresh Claude Code session」という記述は、このパッケージでは新しい Codex セッションを意味します。Material Passport のリセットセマンティクスは引き続き適用されます。
 - 引用、ソース、統計、またはジャーナルポリシーが検証できない場合、Codex は根拠を捏生するのではなく、未検証としてマークする必要があります。
 
-### ARS v3.24.5 パリティ
+### ARS v3.24.6 パリティ
 
-このパッケージは、Codex に同等の概念が存在する範囲で、アップストリーム ARS `v3.24.5`（`74453f859a4625954e5d2a7dd30c5d716842d060`）を適合し、モデルと runtime overlay を記録します。
+このパッケージは、Codex に同等の概念が存在する範囲で、アップストリーム ARS `v3.24.6`（`b6452dd7294ca0c34eded07bc8e5fac723528359`）を適合し、モデルと runtime overlay を記録します。
 
 | アップストリーム ARS 機能 | Codex パッケージの動作 |
 |---|---|
@@ -329,10 +332,10 @@ ARS は元々 Claude Code 向けに作成されました。この Codex パッ�
 
 ```bash
 export OPENAI_API_KEY="<your-openai-api-key>"
-export ARS_CROSS_MODEL="gpt-6-astra"
+export ARS_CROSS_MODEL="gpt-6.3-astra"
 ```
 
-`gpt-6-astra` は両方の検証 transport で provisional です。GPT session が GPT 検証者を使う場合は同じ family の別の実行であり、異なる family による検証ではありません。provider・送信内容・費用への同意は引き続き必要です。
+`gpt-6.3-astra` は両方の検証 transport で provisional です。GPT session が GPT 検証者を使う場合は同じ family の別の実行であり、異なる family による検証ではありません。provider・送信内容・費用への同意は引き続き必要です。
 
 その後、プロンプトでクロスモデル検証を明示的に要求してください。provider が設定されていない場合、または送信内容の種類に対する明示的な同意がない場合、ARS-Codex はシングルランタイムレビューにフォールバックし、クロスモデル検証が利用不可であったことを報告します。
 

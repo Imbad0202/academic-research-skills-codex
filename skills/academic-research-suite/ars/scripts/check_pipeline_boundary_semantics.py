@@ -70,11 +70,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # reviewed against the #528 resolutions.
 # ---------------------------------------------------------------------------
 CONTENT_LOCKS = {
-    "academic-pipeline/WORKFLOW.md": "ba61e87fd05f2eb26c93f39064f2f2942fa968bd117194170f5c4a20732da05b",
+    "academic-pipeline/WORKFLOW.md": "6d28ab1db42338a9206a04364860ceb1f738a07315190f884ea0d00fb862f819",
     "academic-pipeline/agents/pipeline_orchestrator_agent.md": "9591ca3bac1db45739d17d3cafb193f9d7b61f876e3f2c8b37df968cf2123645",
     "academic-pipeline/agents/state_tracker_agent.md": "787b994b727235451ca885f5be51ce3590dca9fd7134c66f38ba6ac4287eca26",
     "academic-pipeline/references/pipeline_state_machine.md": "84ac43ca1fcbdcc3ca42e29951543752dace529e4aa8037cd042c6676c8f2852",
-    "academic-pipeline/references/process_summary_protocol.md": "6d50369df1400bd43a0b8b8ff9805085ffac4e6059711a5b1095968410aa3f5d",
+    "academic-pipeline/references/process_summary_protocol.md": "7d08bb1af9d53cfff2b43546ee21df7f3b5131c4f4bf72259b83c1de10b114f4",
 }
 
 SKILL = "academic-pipeline/WORKFLOW.md"
