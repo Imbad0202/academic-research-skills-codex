@@ -426,7 +426,9 @@ def check_root_router() -> list[str]:
     try:
         import yaml
     except ImportError as exc:
-        raise GateFailure("root router validation requires PyYAML") from exc
+        raise GateFailure(
+            'root router validation requires PyYAML 6.0.5 or later (pip install "pyyaml>=6.0.5")'
+        ) from exc
 
     spec = importlib.util.spec_from_file_location("ars_routing_core_checker", ROUTING_CORE_CHECKER)
     _require(spec is not None and spec.loader is not None, "routing-core checker cannot be loaded")
