@@ -11,14 +11,16 @@ All notable changes to the Codex package are documented here.
   later. The scripts do not check the installed version, so an existing install
   must be updated by hand.
 - The Obsidian adapter now sends a note with malformed YAML frontmatter (an
-  impossible date, a mismatched tag, an out-of-range `\U` escape or a value that
-  is not a mapping) to the rejection log. Before, some of these stopped the whole
-  import, and an empty non-mapping value such as `[]` was ignored.
+  impossible date, a mismatched tag, an out-of-range `\U` escape or a non-null
+  value that is not a mapping) to the rejection log. Before, some of these
+  stopped the whole import, and an empty non-mapping value such as `[]` was
+  ignored.
 - These are backports of upstream ARS pull requests
   [#1322](https://github.com/Imbad0202/academic-research-skills/pull/1322),
   [#1327](https://github.com/Imbad0202/academic-research-skills/pull/1327) and
-  [#1345](https://github.com/Imbad0202/academic-research-skills/pull/1345), with
-  their regression tests. The upstream lock stays at v3.24.6.
+  [#1345](https://github.com/Imbad0202/academic-research-skills/pull/1345). The
+  regression tests of the first two come with them; #1345 added none. The
+  upstream lock stays at v3.24.6.
 
 ## [3.24.6] - 2026-12-13
 
