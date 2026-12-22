@@ -1,14 +1,14 @@
 {
   "name": "academic-research-suite",
-  "adapter_version": "3.24.6",
+  "adapter_version": "3.24.7",
   "version_file": "VERSION",
   "generated_for": "codex",
-  "generated_date": "2026-12-13",
+  "generated_date": "2026-12-22",
   "source_repositories": [
     {
       "name": "academic-research-skills",
       "url": "https://github.com/Imbad0202/academic-research-skills.git",
-      "commit": "b6452dd7294ca0c34eded07bc8e5fac723528359",
+      "commit": "8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb",
       "included_paths": [
         "deep-research",
         "academic-paper",
@@ -32,7 +32,7 @@
         "pyproject.toml",
         ".gitattributes",
         ".gitleaks.toml",
-        "top-level README, README.zh-TW, README.zh-CN, README.ja-JP, README.ko-KR, README.es-ES, README.pt-BR, QUICKSTART, SECURITY, GOVERNANCE, NOTICE, CONTRIBUTING, MODE_REGISTRY, POSITIONING, CITATION.cff, THIRD_PARTY.md",
+        "top-level README, README.zh-TW, README.zh-CN, README.ja-JP, README.ko-KR, README.es-ES, README.pt-BR, README.id-ID, QUICKSTART, SECURITY, GOVERNANCE, NOTICE, CONTRIBUTING, MODE_REGISTRY, POSITIONING, CITATION.cff, THIRD_PARTY.md",
         "requirements-dev.txt",
         "requirements-pdf-content-classifier.txt",
         ".command-invariants.toml",
@@ -46,8 +46,8 @@
         "plugin-evals-citation-check",
         "plugin-evals-citation-locale"
       ],
-      "version": "3.24.6",
-      "tag": "v3.24.6"
+      "version": "3.24.7",
+      "tag": "v3.24.7"
     },
     {
       "name": "experiment-agent",
@@ -139,8 +139,8 @@
     "The shared metadata linter auto-detects this Codex distribution and validates vendored WORKFLOW.md entry files instead of upstream SKILL.md files.",
     "The Codex package carries scripts/codex_v3_6_7_block_baseline.json so first-time vendored trees can enforce v3.6.7 block byte-equivalence before Git history contains the upstream manifest.",
     "The Codex audit wrapper requires Bash 4+; macOS stock Bash 3.2 fails its version guard, and wrapper e2e tests skip unless Bash 4+ is available on PATH.",
-    "Vendored test utilities keep macOS stock Python 3.9 compatibility where Codex local validation depends on it.",
-    "ARS v3.24.6 at b6452dd7294ca0c34eded07bc8e5fac723528359 is the upstream source lock. Component versions remain deep-research 2.12.1, academic-paper 3.3.1, academic-paper-reviewer 1.11.1; sr-screener is 1.0.0 and academic-pipeline/suite is 3.24.6. Claude loader files remain excluded and nested .github workflows remain inactive traceability inputs.",
+    "Use Python 3.10 or later for the PyYAML 6.0.5 dependency. Older compatibility helpers do not establish Python 3.9 support.",
+    "ARS v3.24.7 at 8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb is the upstream source lock. Component versions remain deep-research 2.12.1, academic-paper 3.3.1, academic-paper-reviewer 1.11.1; sr-screener is 1.0.0 and academic-pipeline/suite is 3.24.7. Claude loader files remain excluded and nested .github workflows remain inactive traceability inputs.",
     "ARS_MODEL_TIERING is classification-compatible but remains advisory in Codex unless the runtime exposes explicit per-dispatch model selection; unset and unsupported cases keep the active model.",
     "The upstream model-tiering validator excludes the separately vendored experiment-agent tree from its 43-agent ARS classification sweep.",
     "Korean and Spanish intent triggers are propagated into the root Codex router and optional full-runtime planner because vendored WORKFLOW.md frontmatter is not independently registered.",
@@ -181,7 +181,7 @@
     "The v3.21.1 source-backed review-criteria proving set preserves exact-profile author confirmation, official-source receipts, immutable guidance provenance, three-consumer digest binding, and unresolved/advisory states; it demonstrates one architecture slice rather than venue or discipline coverage.",
     "The post-v3.21.1 main snapshot adds Chinese-aware title matching and balanced CJK wrapper normalization, declares the Markdown parser dependency used by surface-form checks, makes missing PyYAML fail visibly, and vendors the September harness-retirement audit plus documentation corrections.",
     "The upstream skill-inventory parity checker is preserved with its hermetic mutation tests, but its direct real-tree gate is inactive because this package intentionally replaces five top-level SKILL.md entries and Claude loader surfaces with one Codex router plus WORKFLOW.md files. The Codex-native gate requires exact core-inventory parity among disk workflows, the root router, and the full-runtime manifest; source-path ownership must also remain unambiguous.",
-    "Codex bibliographic network routing is defined by the root SKILL.md: ordinary discovery and inline ingest use Codex browsing, the four Python resolver clients require an explicit programmatic-verification request, and invoking ars-full alone does not launch them. This is an intentional adapter boundary, not an upstream runtime claim.",
+    "Codex bibliographic network routing is defined by the root SKILL.md: ordinary discovery and inline ingest use Codex browsing, the four index clients and the DOI authority client require an explicit programmatic-verification request, and invoking ars-full alone does not launch them. This is an intentional adapter boundary, not an upstream runtime claim.",
     "The separately vendored experiment-agent tree tracks its upstream v1.1.0 (session resume for study_manager_agent, study-state protocol and templates); its .claude/ and .github/ upstream dev files remain excluded and its entry file keeps the WORKFLOW.md rename with the Codex data_access_level/task_type frontmatter overlay.",
     "The v0.1.29 model alignment reads the complete user-supplied Astra (117 pages) and Fable/Mythos 5.1 (212 pages) system cards. Hashes, section coverage, decisions, limitations and upstream follow-up issues are recorded in codex/audits/2026-09-06-model-alignment.md; source PDFs are not redistributed.",
     "The repository project config targets gpt-6.3-astra/xhigh for new trusted sessions. The Codex model plan recommends medium for routine work and xhigh for complex judgement, allows explicit overrides and distinguishes planned settings from caller-reported observations; it does not mutate an active session. These are policy choices rather than measured ARS performance optima.",
@@ -218,6 +218,8 @@
     "The v3.24.6 manuscript retraction checker is opt-in: it reads only a user-written DOI list, shows the exact outgoing DOIs with --dry-run, and waits for the user to say when to run network lookups. Results are advisory; it does not read the manuscript or affect the editorial decision. Author share statements require a supported numerator and denominator; writing focus/connection checks remain non-blocking. New held-out sets remain NOT_RUN.",
     "Model currency was checked on 2026-12-13 against the Codex 0.177.4 catalog and provider documentation. New Codex plans target gpt-6.3-astra; the optional Claude guidance targets claude-fable-5-2. Frozen cohorts, historical reports, compatibility fixtures and negative retired-model cases keep their original identities. No live provider evaluation or system-card re-audit was performed.",
     "Codex model-currency overlays also update run_codex_audit.sh to gpt-6.3-astra the calibration runner default to claude-fable-5-2 and the E4 runner default to claude-opus-5-5. The inactive panel-claim measurement harness has a separate 11+codex.1 plan amendment for these newer judge targets, with new log labels refusing older completed calls; status NOT_RUN, previous scores unchanged.",
-    "The 3.24.6 tree carries a local security backport on top of the locked upstream commit (issue #56): PyYAML>=6.0.5 for CVE-2026-142207 from upstream PR #1345 (4465ecbfa6ddf257f310d8ce628dc299168af576), and the Obsidian malformed-frontmatter handling with its tests from upstream PRs #1322 (5f0168f7ac7fae98668794d6d19fdecaa468d0fd) and #1327 (5089582d933e0c0aa3f7bc0760ca8cf98287e639). The upstream lock is unchanged; the next upstream sync that contains these commits replaces the backport."
+    "ARS v3.24.7 incorporates the PyYAML floor and Obsidian fixes previously backported in ARS-Codex #57. Users of the Python scripts must update PyYAML to 6.0.5 or later themselves with Python 3.10 or later. The package neither upgrades PyYAML nor checks its installed version.",
+    "The v3.24.7 root Codex router treats explicit requests to edit part of the user's manuscript as revisions. The optional Python planner retains its previous routing rules. For a partial edit, begin the planner request with ars-revision. Citation matching, unconfirmed styles and attribution reporting are prompt rules. Upstream #1250 ran one IEEE example three times on Claude Code only. Codex model behavior was not tested. The tightening baseline remains NOT_RUN.",
+    "Programmatic citation verification and checks of reviewer suggestions each require an explicit request. Before either check, disclose that it can send the full DOI to doi.org and, if registered with DataCite or JaLC, to that agency for metadata. Index cache hits prevent neither lookup. Citation verification skips manual passport entries. Suggested references are checked live without the verification cache. Running ars-full alone starts neither check. The new citation tests and Indonesian upstream README use the vendored WORKFLOW.md paths. Claude SessionStart behavior and sr-screener Claude model labels remain upstream references."
   ]
 }

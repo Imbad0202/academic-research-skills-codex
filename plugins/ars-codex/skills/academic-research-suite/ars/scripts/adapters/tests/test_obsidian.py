@@ -1,6 +1,7 @@
 """Tests for scripts/adapters/obsidian.py."""
 from pathlib import Path
 import json
+import string
 import subprocess
 import sys
 
@@ -449,7 +450,7 @@ def _note(doi_line):
 
 def _run_vault(tmp_path, notes, load_yaml):
     vault = tmp_path / "vault"
-    vault.mkdir()
+    vault.mkdir(exist_ok=True)
     for name, content in notes.items():
         (vault / name).write_text(content, encoding="utf-8")
     p = tmp_path / "p.yaml"
@@ -579,6 +580,165 @@ def test_convention_b_year_outside_the_schema_range_is_rejected(tmp_path, load_y
     assert corpus == []
     assert log["rejected"][0]["reason"] == "invalid_field_format"
     assert "year" in log["rejected"][0]["detail"]
+    _validator_for(REJECTION_SCHEMA_PATH).validate(log)
+
+
+def test_citekey_with_accented_letters_keeps_its_note(tmp_path, load_yaml):
+    """The citation_key pattern is ASCII only, so Müller2020 becomes ASCII (#1184 item 34)."""
+    note = "---\ncitekey: Müller2020\ntitle: T\nauthors:\n  - family: Müller\nyear: 2020\n---\n"
+    corpus, log = _run_vault(tmp_path, {"a.md": note}, load_yaml)
+    assert log["rejected"] == []
+    assert [entry["citation_key"] for entry in corpus] == ["Muller2020-e3e64142"]
+
+
+def test_convention_b_file_name_with_accented_letters_keeps_its_note(tmp_path, load_yaml):
+    """Convention B takes the key from the file name, so it is folded the same way (#1184 item 34)."""
+    note = "# A title\n\n**Authors**: Müller, A.\n**Year**: 2020\n\nBody.\n"
+    corpus, log = _run_vault(tmp_path, {"Müller2020.md": note}, load_yaml)
+    assert log["rejected"] == []
+    assert [entry["citation_key"] for entry in corpus] == ["Muller2020-e3e64142"]
+    assert corpus[0]["authors"][0]["family"] == "Müller"
+
+
+# --- #1306, #1318: keys folded to ASCII -------------------------------------
+
+def _citekey_note(citekey, *, title="T", year=2020):
+    return f"---\ncitekey: {citekey}\ntitle: {title}\nauthors:\n  - family: Müller\nyear: {year}\n---\n"
+
+
+def _keys_from(base):
+    letters = string.ascii_lowercase
+    return [base] + [base + a for a in letters] + [base + a + b for a in letters for b in letters]
+
+
+@pytest.mark.parametrize("folded_first", [True, False])
+def test_folded_citekey_does_not_take_the_key_of_a_note_that_needs_no_folding(tmp_path, load_yaml, folded_first):
+    folded, valid = "Müller2020", "Muller2020-e3e64142"
+    first, second = (folded, valid) if folded_first else (valid, folded)
+    notes = {"a.md": _citekey_note(first, title=f"Key {first}"), "b.md": _citekey_note(second, title=f"Key {second}")}
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    assert log["rejected"] == []
+    assert {e["title"]: e["citation_key"] for e in corpus} == {
+        f"Key {valid}": valid,
+        f"Key {folded}": f"{valid}a",
+    }
+
+
+@pytest.mark.parametrize("first_key, rejected_note, first_expected, second_expected", [
+    ("Smith2020", False, "Smith2020", "Smith2020b"),
+    ("Smith2020", True, "Smith2020", "Smith2020b"),
+    ("Smith 2020", False, "Smith2020b", "Smith2020"),
+], ids=["duplicate", "rejected-note", "cleaned-key"])
+def test_duplicate_suffix_skips_supplied_key(
+    tmp_path, load_yaml, first_key, rejected_note, first_expected, second_expected,
+):
+    notes = {
+        "a.md": _citekey_note(first_key, title="First paper"),
+        "b.md": _citekey_note("Smith2020", title="Second paper"),
+        "c.md": _citekey_note("Smith2020a", title="Third paper"),
+    }
+    if rejected_note:
+        notes["d.md"] = _citekey_note("Smith2020b", title="")
+
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    if rejected_note:
+        assert [(row["source"], row["reason"]) for row in log["rejected"]] == [("d.md", "missing_required_field")]
+    else:
+        assert log["rejected"] == []
+    assert {e["title"]: e["citation_key"] for e in corpus} == {
+        "First paper": first_expected,
+        "Second paper": second_expected,
+        "Third paper": "Smith2020a",
+    }
+
+
+def test_duplicate_suffixes_assign_unfolded_keys_first(tmp_path, load_yaml):
+    base = "Muller2020-e3e64142"
+    notes = {
+        "a.md": _citekey_note("Müller2020", title="Folded"),
+        "b.md": _citekey_note(base, title="First ASCII"),
+        "c.md": _citekey_note(base, title="Second ASCII"),
+    }
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    assert log["rejected"] == []
+    assert {e["title"]: e["citation_key"] for e in corpus} == {
+        "Folded": f"{base}b",
+        "First ASCII": base,
+        "Second ASCII": f"{base}a",
+    }
+
+
+def test_duplicate_suffixes_follow_vault_order_across_bases(tmp_path, load_yaml):
+    supplied_keys = ["Aa"] + ["A!"] * 702 + ["Aa"]
+    notes = {
+        f"n{i:03d}.md": _citekey_note(key, title=f"Paper {i}")
+        for i, key in enumerate(supplied_keys)
+    }
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    assert log["rejected"] == []
+    expected_keys = ["Aa"] + [key for key in _keys_from("A") if key != "Aa"] + ["Aaaa"]
+    assert {e["title"]: e["citation_key"] for e in corpus} == {
+        f"Paper {i}": key for i, key in enumerate(expected_keys)
+    }
+
+
+def test_duplicate_suffix_ignores_base_that_only_cleaning_produces(tmp_path, load_yaml):
+    # `A a` cleans to `Aa`, but no note supplies `Aa`, so the second `A` keeps `Aa` (#1319).
+    notes = {
+        "a.md": _citekey_note("A", title="First paper"),
+        "b.md": _citekey_note("A", title="Second paper"),
+        "c.md": _citekey_note("A a", title="Third paper"),
+    }
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    assert log["rejected"] == []
+    assert {e["title"]: e["citation_key"] for e in corpus} == {
+        "First paper": "A",
+        "Second paper": "Aa",
+        "Third paper": "Aaa",
+    }
+
+
+def test_duplicate_suffix_exhaustion_ignores_base_that_only_cleaning_produces(tmp_path, load_yaml):
+    supplied_keys = ["A"] * 703 + ["A a"]
+    notes = {
+        f"n{i:03d}.md": _citekey_note(key, title=f"Paper {i}")
+        for i, key in enumerate(supplied_keys)
+    }
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    by_title = {e["title"]: e["citation_key"] for e in corpus}
+    assert len(by_title) == 704
+    assert [by_title[f"Paper {i}"] for i in range(703)] == _keys_from("A")
+    assert by_title["Paper 703"] == "Aaaa"
+    assert log["rejected"] == []
+
+
+def test_rejected_note_does_not_reserve_its_folded_citekey(tmp_path, load_yaml):
+    notes = {"a.md": _citekey_note("Müller2020", year=2500), "b.md": _citekey_note("Müller2020")}
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    assert [(row["source"], row["reason"]) for row in log["rejected"]] == [("a.md", "invalid_field_format")]
+    assert [e["citation_key"] for e in corpus] == ["Muller2020-e3e64142"]
+
+
+@pytest.mark.parametrize("cited, added", [("王2020", "李2020"), ("Müller2020", "Muller2020")])
+def test_note_keeps_its_folded_citekey_when_a_note_is_added_before_it(tmp_path, load_yaml, cited, added):
+    """A draft cites the key from the first import (#1318)."""
+    before, _ = _run_vault(tmp_path, {"b.md": _citekey_note(cited, title="Cited")}, load_yaml)
+    after, log = _run_vault(tmp_path, {"a.md": _citekey_note(added, title="Added")}, load_yaml)
+    assert log["rejected"] == []
+    assert len({e["citation_key"] for e in after}) == 2
+    assert {e["title"]: e["citation_key"] for e in after}["Cited"] == before[0]["citation_key"]
+
+
+@pytest.mark.parametrize("make_key, base", [
+    (lambda i: "王2020", "ref2020-6950e976"),  # one folded key 704 times
+    (lambda i: "smith2024", "smith2024"),  # one valid key 704 times
+], ids=["folded", "valid"])
+def test_note_past_the_last_free_citekey_is_rejected_and_the_run_finishes(tmp_path, load_yaml, make_key, base):
+    notes = {f"n{i:03d}.md": _citekey_note(make_key(i)) for i in range(704)}
+    notes["z.md"] = _citekey_note("jones2023")
+    corpus, log = _run_vault(tmp_path, notes, load_yaml)
+    assert sorted(e["citation_key"] for e in corpus) == sorted(_keys_from(base) + ["jones2023"])
+    assert [(row["source"], row["reason"]) for row in log["rejected"]] == [("n703.md", "duplicate_citation_key")]
     _validator_for(REJECTION_SCHEMA_PATH).validate(log)
 
 
@@ -831,5 +991,36 @@ def test_mixed_vault_with_invalid_tag_escape_and_empty_list_finishes_import(tmp_
         ("04_bad_int.md", "invalid_field_format"),
         ("05_bad_escape.md", "invalid_field_format"),
         ("06_empty_list.md", "invalid_field_format"),
+    ]
+    _validator_for(REJECTION_SCHEMA_PATH).validate(log)
+
+
+def test_frontmatter_closed_at_end_of_file_without_newline_is_imported(tmp_path, load_yaml):
+    """#1323: a note that ends right after the closing --- is read as frontmatter."""
+    note = (
+        "---\n"
+        "citekey: good2023\n"
+        "title: Good One\n"
+        "authors:\n"
+        "  - family: Doe\n"
+        "    given: Ann\n"
+        "year: 2023\n"
+        "---"
+    )
+    corpus, log = _run_vault(tmp_path, {"good-nonl.md": note}, load_yaml)
+    assert log["rejected"] == []
+    assert [(e["citation_key"], e["title"], e["year"]) for e in corpus] == [
+        ("good2023", "Good One", 2023)
+    ]
+    _validator_for(ENTRY_SCHEMA_PATH).validate(corpus[0])
+
+
+def test_malformed_frontmatter_closed_at_end_of_file_without_newline_is_rejected(tmp_path, load_yaml):
+    """#1323: invalid YAML in a frontmatter closed at EOF is rejected, not read as Convention B."""
+    note = "---\ncitekey: bad2023\nbad: [unclosed\n---"
+    corpus, log = _run_vault(tmp_path, {"bad-nonl.md": note}, load_yaml)
+    assert corpus == []
+    assert [(row["source"], row["reason"]) for row in log["rejected"]] == [
+        ("bad-nonl.md", "invalid_field_format")
     ]
     _validator_for(REJECTION_SCHEMA_PATH).validate(log)

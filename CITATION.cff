@@ -30,7 +30,7 @@ keywords:
   - peer-review
   - scholarly-writing
 license: CC-BY-NC-4.0
-version: 3.24.6
-date-released: 2026-12-13
+version: 3.24.7
+date-released: 2026-12-22
 # Zenodo concept DOI: it covers all versions and resolves to the latest one.
 doi: 10.5281/zenodo.20784820

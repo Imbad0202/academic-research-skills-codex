@@ -1,6 +1,6 @@
 # ARS-Codex
 
-[![Version](https://img.shields.io/badge/version-v3.24.6-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-v3.24.7-blue)](VERSION)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20784820-blue)](https://doi.org/10.5281/zenodo.20784820)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
@@ -45,7 +45,7 @@ skills/academic-research-suite/
 
 ## 版本控制
 
-此 ARS-Codex 套件版本為 `3.24.6`。倉庫根目錄的 `VERSION` 檔案、
+此 ARS-Codex 套件版本為 `3.24.7`。倉庫根目錄的 `VERSION` 檔案、
 `skills/academic-research-suite/SKILL.md` 的 metadata 版本，
 以及 `skills/academic-research-suite/manifest.json` 的 `adapter_version`
 均記錄完整套件版號。自 `3.22.0` 起，基礎版號跟隨上游，Codex 專屬修補版加上 `+codex.N`。舊有 `0.1.x` 紀錄保留原版號。
@@ -53,19 +53,30 @@ skills/academic-research-suite/
 
 套件層級的變更摘要記錄在 [`CHANGELOG.md`](CHANGELOG.md) 中。
 
-目前內嵌的 ARS 原始碼對齊 **v3.24.6**：
-`Imbad0202/academic-research-skills@b6452dd7294ca0c34eded07bc8e5fac723528359`。
-本版更新 GPT-6.3 Astra 與 Gemini 4 Neon 建議，新增由使用者提供 DOI 清單的選用撤稿檢查，
-並納入比例敘述依據、寫作聚焦與銜接檢查，以及格式、文獻查詢、reviewer、ledger 與來源追蹤修正。
-撤稿查詢須先顯示 dry-run 清單，再由使用者明確同意執行。先前版本功能包括：新增與決策套件並列的使用者語言審查信，保留未達共識門檻的
-roadmap 意見，改善中日文 Phase 1 檢查與 Zotero／Obsidian 匯入驗證。
-獨立 citation-check 與 revision 僅回報問題；full 模式在修訂循環更動引用後，於 Phase 7 前
-重新檢查引用。格式轉換保留已回報的不一致項目與警示，並套用目標格式。
-文獻查詢修正空標題、撤稿日期歧義及異常 HTTP 回應；論點前提檢查須由使用者明確提出，
-並保留上游列明的限制。`gpt-6.3-astra` 是上游暫定的跨模型驗證建議，與 Codex 原生模型策略分開。
-本版沒有新增 workflow。提示規則在真實 Codex 工作階段的效果尚未量測；
-Windows 替代路徑的隔離測試不代表 Windows 原生執行驗證。Claude hooks 與稽核資料仍供參考。
-輸出語言配對目前僅支援 `zh-tw-en`。
+目前內嵌的 ARS 原始碼對齊 **v3.24.7**：
+`Imbad0202/academic-research-skills@8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb`。
+
+**使用 Python 腳本的使用者，請自行升級 PyYAML。** 請在執行 ARS-Codex 的環境中，
+使用 Python 3.10 以上版本執行 `python3 -m pip install --upgrade "PyYAML>=6.0.5"`。
+更新 ARS-Codex 不會一併更新 PyYAML，程式也不會檢查已安裝的版本。
+這次升級可修正特製 YAML 輸入導致 CPU 耗用過高的問題（CVE-2026-142207）。
+
+在 Codex 對話中明確要求修改自己稿件的一部分時，路由規則會指定修訂模式。
+選用的 Python 規劃器沿用原有判斷規則。用規劃器局部改稿時，
+請在 `ars-revision` 後加一個半形空格，再寫修改要求。
+
+```text
+ars-revision 請幫我改寫我的論文方法段落。
+```
+
+引用查核依引文體例比對文獻，
+並分開列出已確認的歸屬錯誤和格式錯誤。Zotero 支援 Better BibTeX JSON，
+Obsidian 會把前置資料格式有誤的筆記列入退回清單，篩選工具也能讀取 Covidence CSV 的年份。
+重新匯入後，部分引用鍵可能改變，請核對既有稿件。
+
+上游 #1250 僅在 Claude Code 將同一個 IEEE 案例跑了三次。
+本次尚未在實際 Codex 對話中驗證改稿路由和引用查核，也未實測書目服務連線或原生 Windows 執行環境。
+套件維持單一入口、六個工作流程及 `zh-tw-en` 語言配對。Claude hooks 仍未啟用。
 
 ## 模型與執行方式
 
@@ -329,21 +340,26 @@ ARS 最初是為 Claude Code 撰寫的。在此 Codex 套件中：
 - 如果引用、來源、統計數據或期刊政策無法驗證，Codex 應將其標記為未驗證，
   而非虛構支持內容。
 
-### ARS v3.24.6 功能對等
+### ARS v3.24.7 功能對等
 
-本套件在 Codex 具有對等概念之處，適配上游 ARS `v3.24.6`
-（`b6452dd7294ca0c34eded07bc8e5fac723528359`），並記錄模型與 runtime overlay。
+本套件在 Codex 具有對等概念之處，適配上游 ARS `v3.24.7`
+（`8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb`），並記錄模型與 runtime overlay。
+
+以腳本驗證引用及查核審查員建議的文獻，都須由使用者分別明確要求。兩種查核在執行前都須告知，
+完整 DOI 可能送至 `doi.org`。若由 DataCite 或 JaLC 註冊，還可能送至該機構查詢書目資料。
+即使索引快取命中，這兩項連線仍可能發生。驗證引用時會略過手動登錄的條目。
+查核建議文獻時會即時查詢，不使用驗證快取。單獨執行 `ars-full` 不會啟動這些查核。
 
 Codex adapter 對書目網路行為採以下明確邊界：
 
 | 研究路徑 | Codex 預設行為 | 專用 API／client 觸發條件 |
 |---|---|---|
-| 一般主題或候選文獻探索 | 使用 Codex browsing 與權威網頁來源 | 不啟動四個 Python resolver clients |
+| 一般主題或候選文獻探索 | 使用 Codex browsing 與權威網頁來源 | 不啟動索引或 DOI 註冊機構查詢程式 |
 | Prompt 層級 ingest、去重或來源驗證 | 使用 Codex browsing 或官方 metadata 頁面 | 內嵌 prompt 的「automatic lookup」文字不會啟動 Python client |
-| Script-backed citation-existence gate | `ars-full` 本身不等於授權；Stage 2.5／4.5 仍以預設 Codex 路徑完成 integrity checkpoint | 使用者明確要求 programmatic verification；之後非 manual reference 會依 cache 行為查 Crossref／OpenAlex／Semantic Scholar，arXiv 僅在有 `arxiv_id` 時執行 |
+| Script-backed citation-existence gate | `ars-full` 本身不等於授權；Stage 2.5／4.5 仍以預設 Codex 路徑完成 integrity checkpoint | 使用者明確要求 programmatic verification；之後非 manual reference 會依 cache 行為查 Crossref／OpenAlex／Semantic Scholar，arXiv 僅在有 `arxiv_id` 時執行。執行前須告知，即使索引快取命中，完整 DOI 仍可能送至 `doi.org`，若由 DataCite 或 JaLC 註冊，還可能送至該機構查詢書目資料 |
 | Claim-standing discovery | Stage 2.5／4.5 出現 eligible Claim Registry row 後才可提供 advisory | 另行由使用者要求並完成 plan-bound affirmative consent；使用 v3.21 discovery adapters，而非單篇 resolver clients |
 | Contamination backfill／migration | 不自動執行 | 僅限明確選定的 migration CLI |
-| 審查決定信的建議文獻查核 | 不執行；附件註明查核未執行 | 使用者明確要求後，四個 client 即時查詢，只送出建議文獻的標題與識別碼 |
+| 審查決定信的建議文獻查核 | 不執行；附件註明查核未執行 | 使用者明確要求後，依建議文獻的標題與識別碼即時查詢，不用驗證快取。執行前須告知完整 DOI 可能送至 `doi.org`，若由 DataCite 或 JaLC 註冊，還可能送至該機構查詢書目資料 |
 
 | 上游 ARS 功能 | Codex 套件行為 |
 |---|---|

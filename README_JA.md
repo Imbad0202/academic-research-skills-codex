@@ -1,6 +1,6 @@
 # ARS-Codex
 
-[![Version](https://img.shields.io/badge/version-v3.24.6-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-v3.24.7-blue)](VERSION)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20784820-blue)](https://doi.org/10.5281/zenodo.20784820)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
@@ -38,25 +38,35 @@ Claude Code ネイティブのスキルレイアウト、Claude 固有の agent-
 
 ## バージョニング
 
-この ARS-Codex パッケージのバージョンは `3.24.6` です。リポジトリルートの `VERSION` ファイル、`skills/academic-research-suite/SKILL.md` のメタデータバージョン、および `skills/academic-research-suite/manifest.json` の `adapter_version` は、完全なパッケージバージョンを示します。`3.22.0` 以降、基本バージョンは上流に合わせ、Codex 固有の修正版には `+codex.N` を付けます。過去の `0.1.x` 番号は履歴として保持します。上流のバージョン、tag、完全な commit は `manifest.source_repositories[]` に記録します。
+この ARS-Codex パッケージのバージョンは `3.24.7` です。リポジトリルートの `VERSION` ファイル、`skills/academic-research-suite/SKILL.md` のメタデータバージョン、および `skills/academic-research-suite/manifest.json` の `adapter_version` は、完全なパッケージバージョンを示します。`3.22.0` 以降、基本バージョンは上流に合わせ、Codex 固有の修正版には `+codex.N` を付けます。過去の `0.1.x` 番号は履歴として保持します。上流のバージョン、tag、完全な commit は `manifest.source_repositories[]` に記録します。
 
 パッケージレベルの変更内容は [`CHANGELOG.md`](CHANGELOG.md) にまとめられています。
 
-ベンダリングした ARS は **v3.24.6**、`Imbad0202/academic-research-skills@b6452dd7294ca0c34eded07bc8e5fac723528359`。
-本版は GPT-6.3 Astra と Gemini 4 Neon の推奨を更新し、利用者が用意した DOI 一覧の
-任意の撤回チェック、割合の根拠確認、非ブロッキングの焦点・接続チェックを追加します。
-書式、文献照合、reviewer、ledger、来歴の修正も含みます。撤回照合は dry-run の表示後、
-利用者が実行に同意してから行います。従来の機能として、決定パッケージに加えて利用者の言語による
-著者宛てレターを出力し、合意基準に達しない roadmap の指摘も残します。中日文の Phase 1
-チェックと Zotero／Obsidian の入力検証を改善します。単独の citation-check と revision は
-指摘を報告し、原稿を書き換えません。full モードでは改訂ループで引用が変わった場合、
-Phase 7 の前に再検証します。変換時は報告済みの不整合を警告とともに保持し、対象書式を適用します。
-文献照合では空のタイトル、撤回通知の日付の曖昧さ、不正な HTTP 応答を扱います。
-主張の前提チェックは明示的な依頼時のみ行い、上流で記載された制約を保持します。
-`gpt-6.3-astra` は上流の暫定的なクロスモデル検証推奨であり、Codex のモデル方針とは別です。
-新しい workflow はありません。プロンプト変更の実際の Codex 実行への効果は未測定です。
-Windows 代替経路の隔離テストは Windows 上の実行検証ではありません。Claude hooks と監査は参考資料です。
-出力言語ペアは引き続き `zh-tw-en` のみです。
+ベンダリングした ARS は **v3.24.7**、`Imbad0202/academic-research-skills@8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb`。
+
+**Python スクリプトを使う場合は、PyYAML をご自身で更新してください。**
+ARS-Codex の実行環境で Python 3.10 以上を使い、
+`python3 -m pip install --upgrade "PyYAML>=6.0.5"` を実行します。
+ARS-Codex を更新しても PyYAML は更新されず、スクリプトはインストール済みのバージョンを確認しません。
+この更新は細工された YAML による過剰な CPU 消費を防ぎます（CVE-2026-142207）。
+
+Codex のルーターは、自分の原稿の一部を直すよう明示的に依頼された場合に改訂モードを選びます。
+オプションの Python プランナーは従来の判定規則を使います。プランナーで部分的な修正を依頼する場合は、
+`ars-revision` の後に半角スペースを 1 つ入れてから、修正内容を入力してください。
+
+```text
+ars-revision 自分の論文の方法の段落を修正してください。
+```
+
+引用はスタイル別に照合し、
+確認できた出典の誤りと書式の誤りを分けて報告します。Zotero は Better BibTeX JSON に対応し、
+Obsidian はフロントマターが不正なノートを却下リストに記録します。文献選定では Covidence CSV
+の年を読み取れます。再取り込みで引用キーが変わる場合があるため、既存の原稿をご確認ください。
+
+上流の #1250 は Claude Code で同じ IEEE の例を 3 回試しただけです。
+実際の Codex セッションでの改訂モードの選択と引用検証、書誌サービスへの実接続、
+Windows ネイティブ環境での動作は未検証です。
+単一の入口、6 つのワークフロー、言語ペア `zh-tw-en` を維持し、Claude hooks は無効のままです。
 
 ## モデルと実行方式
 
@@ -286,9 +296,15 @@ ARS は元々 Claude Code 向けに作成されました。この Codex パッ�
 - アップストリームの「fresh Claude Code session」という記述は、このパッケージでは新しい Codex セッションを意味します。Material Passport のリセットセマンティクスは引き続き適用されます。
 - 引用、ソース、統計、またはジャーナルポリシーが検証できない場合、Codex は根拠を捏生するのではなく、未検証としてマークする必要があります。
 
-### ARS v3.24.6 パリティ
+### ARS v3.24.7 パリティ
 
-このパッケージは、Codex に同等の概念が存在する範囲で、アップストリーム ARS `v3.24.6`（`b6452dd7294ca0c34eded07bc8e5fac723528359`）を適合し、モデルと runtime overlay を記録します。
+このパッケージは、Codex に同等の概念が存在する範囲で、アップストリーム ARS `v3.24.7`（`8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb`）を適合し、モデルと runtime overlay を記録します。
+
+スクリプトによる引用検証と査読者の提案文献の確認には、それぞれ利用者の明示的な依頼が必要です。
+いずれも実行前に、DOI 全体を `doi.org` に送信する場合があることと、DataCite または JaLC が
+登録した DOI は書誌情報の取得のためにその機関にも送信する場合があることを伝えます。
+索引のキャッシュがあっても、この両方の照会が発生し得ます。引用検証では手動登録の文献を除外し、
+提案文献の確認では検証用キャッシュを使わずに照会します。`ars-full` だけではどちらも起動しません。
 
 | アップストリーム ARS 機能 | Codex パッケージの動作 |
 |---|---|

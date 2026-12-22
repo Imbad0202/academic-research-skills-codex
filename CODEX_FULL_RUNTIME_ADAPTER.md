@@ -72,17 +72,29 @@ python3 skills/academic-research-suite/codex/scripts/ars_codex_full_runtime.py -
   "ars-reviewer full review for this manuscript."
 ```
 
-## ARS v3.24.6 Runtime Boundaries
+## ARS v3.24.7 Runtime Boundaries
 
-The package tracks ARS v3.24.6 at
-`b6452dd7294ca0c34eded07bc8e5fac723528359`. Five ARS workflows and the separately
-pinned experiment-agent use one Codex router. The v3.24.6 sync adds the opt-in
-DOI-list retraction check, supported-share writing rules, focus/connection
-checks, model currency and formatter/resolver/reviewer repairs. The retraction
-check requires a user-written list, dry-run disclosure and explicit go-ahead. See the root router's
-v3.24.6 section for execution boundaries. `gpt-6.3-astra` is the upstream
-provisional cross-model verifier recommendation, separate from native Codex
-model policy. Prompt tests do not establish live Codex compliance, and fallback
+The package tracks ARS v3.24.7 at
+`8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb`. Five ARS workflows and the separately
+pinned experiment-agent use one Codex router. The root router treats an
+explicit request to edit part of your manuscript as a revision. An active
+workflow stays in charge of its draft. The optional Python planner keeps
+its previous routing rules. For a partial edit, start the planner request
+with `ars-revision` followed by your instructions.
+
+Citation checks use style-specific keys
+and report confirmed attribution errors separately. The opt-in retraction
+check still requires a user-written list, dry-run disclosure and explicit
+go-ahead.
+
+The project and the optional planner default to `gpt-6.3-astra` for new
+sessions and plans. Installing the skill does not switch an active session.
+For independent cross-model verification, choose a different model family from
+the one that produced the work. Upstream's provisional verifier
+recommendations are `gpt-6.3-astra` for OpenAI and `gemini-4-neon` for Google.
+These names do not enable verification or grant permission to send content.
+
+Prompt tests do not establish live Codex compliance, and fallback
 fixtures do not establish native Windows execution. Claude startup hooks remain
 inactive reference material.
 
@@ -192,9 +204,15 @@ material rather than Codex performance evidence.
   nonzero exit, reader failure, and stderr overflow fail visibly.
 - Ordinary discovery and inline metadata checks use Codex browsing and
   authoritative metadata. Calling `ars-full` alone does not launch the
-  Semantic Scholar, OpenAlex, Crossref, or arXiv Python resolver clients;
-  programmatic reference verification must be requested explicitly. The v3.21
-  claim-standing path is separate and requires both a user request and
+  four index clients or the DOI authority client.
+  Programmatic citation verification and checks of reviewer suggestions each
+  require an explicit request. Before either check, disclose that it can send
+  the full DOI to `doi.org` and, if registered with DataCite or JaLC, to that
+  agency for metadata. Index cache hits prevent neither lookup. Citation
+  verification skips manual passport entries. Suggested references are checked
+  live without the verification cache. Running `ars-full` alone starts neither
+  check.
+  The v3.21 claim-standing path is separate and requires both a user request and
   affirmative plan-bound consent before selected discovery adapters run.
 - Local-PDF structural preflight remains the page-anchor authority. The
   `--classify-content` extension is opt-in and process-isolated, uses the

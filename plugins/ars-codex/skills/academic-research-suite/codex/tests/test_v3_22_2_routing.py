@@ -257,3 +257,30 @@ def test_direct_reviewer_role_has_no_full_panel_template_or_workflow_node():
     assert node["agent"] == "field_analyst_agent"
     assert node["prompt_path"] == plan["direct_agent_path"]
     assert "workflow_result" not in node["emits"]
+
+
+@pytest.mark.parametrize("task_request", [
+    "Please revise my paper using the revision roadmap.",
+    "The editor asked for a shorter discussion, so please revise my paper.",
+    "請修改論文，說明研究問題是否已獲解答。",
+    "請修改論文的方法段並說明資料轉換成 z 分數的步驟",
+])
+def test_existing_revision_requests_keep_their_route(task_request):
+    plan = planner().plan_request(task_request, env={})
+    assert (plan["workflow"], plan["mode"]) == ("academic-paper", "revision")
+
+
+@pytest.mark.parametrize("task_request", [
+    "Edit part of my paper\n\nFull draft:\nMethods and results.",
+    "請幫我改寫我的論文方法段落。",
+])
+def test_explicit_revision_alias_preserves_the_partial_edit_request(task_request):
+    plan = planner().plan_request(f"ars-revision {task_request}", env={})
+    assert (plan["workflow"], plan["mode"]) == ("academic-paper", "revision")
+    assert plan["route_reason"] == "alias_router"
+    assert plan["dispatch_request"] == task_request
+
+
+def test_root_router_advertises_the_manuscript_edit_trigger():
+    description = (SUITE_ROOT / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+    assert "edit part of my paper" in description
