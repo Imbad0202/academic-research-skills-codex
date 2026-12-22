@@ -1,6 +1,6 @@
 # ARS-Codex
 
-[![Version](https://img.shields.io/badge/version-v3.24.6-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-v3.24.7-blue)](VERSION)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20784820-blue)](https://doi.org/10.5281/zenodo.20784820)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
@@ -53,7 +53,7 @@ Use this repo when you want the Codex-native single-suite skill.
 
 ## Versioning
 
-This ARS-Codex package is version `3.24.6`. The repo-root `VERSION` file,
+This ARS-Codex package is version `3.24.7`. The repo-root `VERSION` file,
 `skills/academic-research-suite/SKILL.md` metadata version, and
 `skills/academic-research-suite/manifest.json` `adapter_version` track the
 full Codex package version. Since `3.22.0`, the base version follows the vendored
@@ -63,25 +63,30 @@ tag, and commit are recorded in `manifest.source_repositories[]`.
 
 Package-level changes are summarized in [`CHANGELOG.md`](CHANGELOG.md).
 
-The vendored ARS source tracks **v3.24.6** at
-`Imbad0202/academic-research-skills@b6452dd7294ca0c34eded07bc8e5fac723528359`.
-This release updates the model recommendations to GPT-6.3 Astra and Gemini 4 Neon,
-adds an opt-in retraction check for a user-written DOI list, and adopts supported-share
-writing rules and non-blocking focus/connection checks. It includes formatter,
-resolver, reviewer, run-ledger and provenance repairs. The retraction check requires
-a dry-run preview and the user's go-ahead before network calls. Earlier changes include a user-language author letter alongside
-the decision package, below-consensus roadmap findings, CJK-aware Phase 1 checks,
-and validated Zotero/Obsidian imports. Standalone citation-check and revision
-report findings without rewriting the draft. Full mode re-checks citations before
-Phase 7 after revision-loop citation edits; the formatter preserves reported
-mismatches with warnings and applies the target style. Resolvers reject empty
-titles, preserve ambiguous retraction dates, and handle malformed HTTP responses.
-A claim-premise assessment runs only on explicit request and keeps its documented
-limits. `gpt-6.3-astra` is the upstream provisional cross-model verifier, separate
-from native Codex model policy. No new workflow is registered. Prompt changes are
-unmeasured in live Codex workflows; hermetic Windows fallback tests are not a
-native Windows run. Claude hooks and audits remain inactive reference material.
-The output language-pair pack remains `zh-tw-en`.
+The vendored ARS source tracks **v3.24.7** at
+`Imbad0202/academic-research-skills@8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb`.
+
+**If you use the Python scripts, upgrade PyYAML yourself.** Use Python 3.10
+or later and run `python3 -m pip install --upgrade "PyYAML>=6.0.5"` in the
+environment that runs ARS-Codex. Updating ARS-Codex leaves PyYAML unchanged.
+The scripts do not check the installed version. The upgrade addresses
+excessive CPU use on crafted YAML input (CVE-2026-142207).
+
+The Codex router now treats an explicit request to edit part of your
+manuscript as a revision. The optional Python planner keeps its previous
+routing rules. For a partial edit, start the planner request with
+`ars-revision` followed by your instructions.
+
+Citation checks match references by style and separate confirmed
+attribution errors from formatting errors. Zotero accepts Better BibTeX JSON,
+Obsidian logs rejected notes with malformed frontmatter, and screening reads
+the year in Covidence CSV exports. Check existing drafts after reimporting
+because some citation keys can change.
+
+Upstream ran one IEEE case three times in Claude Code only (#1250).
+We have not tested routing or citation behavior in live Codex sessions,
+live bibliographic queries or native Windows execution. The single router, six workflows and
+`zh-tw-en` output pair are unchanged. Claude hooks remain inactive.
 
 ## Models and execution
 
@@ -426,23 +431,31 @@ ARS was originally written for Claude Code. In this Codex package:
 - If a citation, source, statistic, or journal policy cannot be verified, Codex
   should mark it as unverified rather than invent support.
 
-### ARS v3.24.6 Parity
+### ARS v3.24.7 Parity
 
-This package adapts upstream ARS `v3.24.6` at
-`b6452dd7294ca0c34eded07bc8e5fac723528359` wherever Codex has an equivalent
+This package adapts upstream ARS `v3.24.7` at
+`8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb` wherever Codex has an equivalent
 concept, with documented model/runtime overlays.
+
+Programmatic citation verification and checks of reviewer suggestions each
+require an explicit request. Before either check, disclose that it can send
+the full DOI to `doi.org` and, if registered with DataCite or JaLC, to that
+agency for metadata. Index cache hits prevent neither lookup. Citation
+verification skips manual passport entries. Suggested references are checked
+live without the verification cache. Running `ars-full` alone starts neither
+check.
 
 Bibliographic network behavior is intentionally explicit at the Codex adapter
 boundary:
 
 | Research path | Default Codex behavior | Dedicated API/client trigger |
 |---|---|---|
-| Ordinary topic or candidate discovery | Codex browsing and authoritative web sources | The four Python resolver clients are not launched |
+| Ordinary topic or candidate discovery | Codex browsing and authoritative web sources | No index or DOI agency client is launched |
 | Prompt-level ingest, deduplication, or source verification | Codex browsing or official metadata pages | “Automatic” lookup wording in vendored prompts does not launch a Python client |
-| Script-backed citation-existence gate | Not implied by `ars-full`; Stage 2.5/4.5 still run as integrity checkpoints through the default Codex route | Explicit programmatic-verification request; then Crossref/OpenAlex/Semantic Scholar run for non-manual references and arXiv only when `arxiv_id` exists, subject to cache behavior |
+| Script-backed citation-existence gate | Not implied by `ars-full`; Stage 2.5/4.5 still run as integrity checkpoints through the default Codex route | Explicit programmatic-verification request; then Crossref/OpenAlex/Semantic Scholar may run on index cache misses for non-manual references and arXiv only when `arxiv_id` exists. Disclose first that even on an index cache hit the full DOI can go to `doi.org` and, if registered with DataCite or JaLC, to that agency for metadata |
 | Claim-standing discovery | Advisory offer after an eligible Stage 2.5/4.5 Claim Registry row | Separate user request plus affirmative plan-bound consent; uses v3.21 discovery adapters, not the single-reference resolver clients |
 | Contamination backfill or migration | Never automatic | Explicit migration CLI only |
-| Suggested-reference check in review letters | Not run; the attachment says the check did not run | Explicit request; then the four clients run live for the suggested titles and identifiers only |
+| Suggested-reference check in review letters | Not run; the attachment says the check did not run | An explicit request starts live queries for suggested titles and identifiers without the verification cache. Disclose first that the full DOI can go to `doi.org` and, for DOIs registered with DataCite or JaLC, to that agency for metadata |
 
 | Upstream ARS feature | Codex package behavior |
 |---|---|

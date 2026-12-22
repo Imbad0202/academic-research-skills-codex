@@ -4,23 +4,46 @@ All notable changes to the Codex package are documented here.
 
 ## Unreleased
 
-- PyYAML must be 6.0.5 or later (#56). Earlier versions have CVE-2026-142207,
-  which lets a crafted YAML file use excessive CPU time. Both installation
-  layouts set the minimum in `ars/requirements-dev.txt`, and the install hints
-  and the root-router gate error name it. PyYAML 6.0.5 needs Python 3.10 or
-  later. The scripts do not check the installed version, so an existing install
-  must be updated by hand.
-- The Obsidian adapter now sends a note with malformed YAML frontmatter (an
-  impossible date, a mismatched tag, an out-of-range `\U` escape or a non-null
-  value that is not a mapping) to the rejection log. Before, some of these
-  stopped the whole import, and an empty non-mapping value such as `[]` was
-  ignored.
-- These are backports of upstream ARS pull requests
+## [3.24.7] - 2026-12-22
+
+- **Upgrade PyYAML yourself if you run the Python scripts** (ARS-Codex #56). In the
+  environment that runs ARS-Codex, use Python 3.10 or later and run
+  `python3 -m pip install --upgrade "PyYAML>=6.0.5"`. Updating ARS-Codex does
+  not update PyYAML. The scripts do not check the installed version. Earlier
+  PyYAML versions can consume excessive CPU on crafted input (CVE-2026-142207).
+- Synced [ARS v3.24.7](https://github.com/Imbad0202/academic-research-skills/releases/tag/v3.24.7)
+  at `8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb`. Both installation layouts
+  keep one Codex router, the `WORKFLOW.md` paths and the separate experiment-agent
+  pin. This includes the fixes first brought over in ARS-Codex #57 from upstream
   [#1322](https://github.com/Imbad0202/academic-research-skills/pull/1322),
   [#1327](https://github.com/Imbad0202/academic-research-skills/pull/1327) and
-  [#1345](https://github.com/Imbad0202/academic-research-skills/pull/1345). The
-  regression tests of the first two come with them; #1345 added none. The
-  upstream lock stays at v3.24.6.
+  [#1345](https://github.com/Imbad0202/academic-research-skills/pull/1345).
+- Obsidian logs rejected notes with malformed YAML frontmatter, including
+  impossible dates, mismatched tags, out-of-range `\U` escapes and non-null
+  values such as `[]` where a mapping is required. Other notes can still
+  import. Zotero accepts Better BibTeX JSON. **Check existing drafts after
+  reimporting** because some citation keys can change. Screening now reads
+  years from Covidence CSV exports.
+- Citation checks match references by style and distinguish confirmed
+  attribution errors from formatting errors. An unnamed numbered list out
+  of first-citation order prompts a question about venue style. Upstream
+  #1250 tested one IEEE case three times in Claude Code only. There was no
+  before/after comparison or live Codex test.
+- Programmatic citation verification and checks of reviewer suggestions each
+  require an explicit request. Before either check, disclose that it can send
+  the full DOI to `doi.org` and, if registered with DataCite or JaLC, to that
+  agency for metadata. Index cache hits prevent neither lookup. Citation
+  verification skips manual passport entries. Suggested references are checked
+  live without the verification cache. Running `ars-full` alone starts neither
+  check.
+- The Codex router now treats an explicit request to edit part of your
+  manuscript as a revision. The optional Python planner keeps its previous
+  routing rules. For a partial edit, start the planner request with
+  `ars-revision` followed by your instructions.
+  Live Codex routing and citation behavior, live resolver calls and native
+  Windows execution were not tested. We have not run the new
+  evaluation of whether revisions shorten text without dropping needed
+  evidence or reporting problems that are not there.
 
 ## [3.24.6] - 2026-12-13
 

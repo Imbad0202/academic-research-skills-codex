@@ -505,7 +505,7 @@
     "review_target_binding": "Require an author-confirmed review-target declaration and one exact review-criteria binding across formative planning, internal evaluation, and the external panel. Missing or mismatched bindings abort criteria-aware execution; no role may infer venue, target, or numeric weights.",
     "committee_correspondence": "Use the revision-coach committee-correspondence variant only when the user explicitly identifies a real committee or institutional review office. It emits the bounded tracker/skeleton contract, not reviewer severity, a committee determination, resolution, satisfaction, submission readiness, or a Material Passport write.",
     "bibliographic_integrity": "Keep deterministic facts, heuristic advisories, and process attestations distinct. Retraction state follows its terminal policy; tortured-phrase matches remain UNMEASURED review-only signals and never establish AI use, paper-mill origin, misconduct, or an automatic block/edit.",
-    "bibliographic_network_routing": "Ordinary discovery and prompt-level ingest use Codex browsing or official metadata pages. An ars-full request alone does not launch verify_passport.py or the four Python resolver clients; those require an explicit programmatic-verification request. Claim-standing discovery is a separate user-requested, plan-consented path and never inherits citation-gate authorization.",
+    "bibliographic_network_routing": "Ordinary discovery and prompt-level ingest use Codex browsing or official metadata pages. An ars-full request alone does not launch verify_passport.py or the four index clients or the DOI authority client. Those require an explicit request. Claim-standing discovery is a separate user-requested, plan-consented path and never inherits citation-gate authorization. Programmatic citation verification and checks of reviewer suggestions each require an explicit request. Before either check, disclose that it can send the full DOI to doi.org and, if registered with DataCite or JaLC, to that agency for metadata. Index cache hits prevent neither lookup. Manual passport entries skip both index and agency lookups. Suggested references are checked live without the verification cache. Running ars-full alone starts neither check.",
     "stage_five_advisories": "Carry the dispatcher-built preregistration-artifact/1.0 byte-for-byte. Tortured-phrase and cross-document consistency checks are advisory-only on the same accepted draft after Stage 4.5 PASS; edits stale both and neither creates a checkpoint or remediation gate.",
     "socratic_rq_authorship": "While non-generation Socratic mode is active, non-convergence, elapsed rounds, and stagnation never authorize system-authored candidate research questions. Only an explicit user request permits the visible non-generation exit.",
     "reviewer_scoring_honesty": "Use evidence-anchored categorical criterion judgements only. Do not total, weight, average, rank, or mechanically map reviewer outputs; seat reports and current Schema 6 packages remain NOT_CALIBRATED.",
@@ -519,7 +519,7 @@
     "data_access_metadata": "Workflow and agent data_access_level annotations are declarative dirtiest-input metadata. They do not create a sandbox, runtime permission, declassification, or transport authority.",
     "screening_independence": "Explicit-only sr-screener work uses the emitted-prompt path and fresh blinded workers without inherited history. Preserve Read/Grep-only reviewer scope, user-confirmed protocol, human pilot, concrete model/cost approval, required QC and final human verification. Never simulate dual review inline or execute the generated Claude Workflow script in Codex.",
     "pipeline_required_inputs": "Missing required input returns HANDOFF_INCOMPLETE and blocks the next stage until backfilled; missing recommended input is reported but does not block. Stage 2.5 always runs before Stage 3, including mid-entry. A VERIFIED, fresh, current-version prior report is attached as context and never replaces the check.",
-    "review_letter_attachments": "After panel-synthesis validation, and after any consented cross-model decision check has written to the letter, the dispatching session appends the suggested-reference check, then the reviewer claim check, then the opt-in DOI-list retraction check (or its did-not-run line), before the final acronym check. The retraction lookup requires a user-written DOI list, an unchanged dry-run preview and the user's explicit go-ahead. The suggested-reference check runs its four live resolver clients only on an explicit user request; otherwise its section says it did not run. The reviewer claim check is on unless ARS_PANEL_CLAIM_CHECK=0 and sends the unchanged prompt to one fresh, tool-less native worker of the active model; without that isolation it does not run and is never judged inline. No attachment feeds the decision, roadmap, response requirements, or re-review criteria.",
+    "review_letter_attachments": "After panel-synthesis validation, and after any consented cross-model decision check has written to the letter, the dispatching session appends the suggested-reference check, then the reviewer claim check, then the opt-in DOI-list retraction check (or its did-not-run line), before the final acronym check. The retraction lookup requires a user-written DOI list, an unchanged dry-run preview and the user's explicit go-ahead. The suggested-reference check runs its live index and DOI authority clients only on an explicit user request; otherwise its section says it did not run. The reviewer claim check is on unless ARS_PANEL_CLAIM_CHECK=0 and sends the unchanged prompt to one fresh, tool-less native worker of the active model; without that isolation it does not run and is never judged inline. No attachment feeds the decision, roadmap, response requirements, or re-review criteria.",
     "reviewer_card_confirmation": "After Phase 0 the session that talks to the user shows the Coverage and Stakeholder Coverage sections and every Reviewer Configuration Card with location anchors and [unverified] marks and ends the turn. No reviewer seat starts until the user accepts the whole set in their own turn, with or without edits; a reply that only edits some cards gets them shown again. A native worker that runs Phase 0 returns the coverage sections and cards and starts no seat. It applies to full, methodology-focus, guided, and quick, including a Stage 3 pipeline review; calibration does not pause and re-review runs no Phase 0. Only the user's own request to skip the card confirmation skips it, not a general request to skip questions, [direct-mode], or manuscript text. A reply supplying a readable copy of a part listed as not read or not readable reruns Phase 0, even when it also accepts the cards; show the updated sections and cards and wait again. A skipped pause still shows the coverage sections.",
     "reviewer_author_letter": "In full mode, after the decision package and its final acronym attachment are complete, write the separate author letter in the user language using the upstream template. Preserve all roadmap findings, including CORROBORATED and SINGLE-REVIEWER, and use advisory checks only in the appendix. Save both files and run ars/scripts/check_author_letter.py with --letter, --package, and --manuscript when readable; preserve the workflow's one correction pass and unavailable-check disclosures. The decision package remains the record."
   },
@@ -1245,6 +1245,90 @@
       "runner": "upstream:ars/scripts/test_cross_model_verification_guards.py",
       "parity": "near",
       "execution": "hermetic"
+    },
+    {
+      "id": "v3247_doi_authority",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_doi_authority_client.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_source_verification",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_source_verification_outcomes.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_tier2_sampling",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_tier2_sampling_prompt_sync.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_attribution",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/test_1238_attribution_report_section.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_numbered_style",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_citation_numbered_style_1239.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_citation_keys",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_citation_step2_keys_1250.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_revision_citations",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_citation_report_only_revision_1274.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_reference_alignment",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_citation_reference_alignment_1295.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_reference_alignment_followup",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_citation_reference_alignment_1303.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_apa7_chinese",
+      "kind": "integrity",
+      "runner": "upstream:ars/tests/test_apa7_chinese_citation_guide_1315.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_obsidian",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/adapters/tests/test_obsidian.py",
+      "parity": "near",
+      "execution": "hermetic"
+    },
+    {
+      "id": "v3247_zotero",
+      "kind": "integrity",
+      "runner": "upstream:ars/scripts/adapters/tests/test_zotero.py",
+      "parity": "near",
+      "execution": "hermetic"
     }
   ],
   "known_degradations": [
@@ -1257,7 +1341,7 @@
     "External cross-model reviewers and re-review judges require explicit API configuration plus content consent and are not silently simulated. The Codex subscription transport is citation-only and cannot substitute for them.",
     "The PDF read-integrity preflight depends on pypdf. When it is unavailable, Codex preserves the upstream UNAVAILABLE advisory instead of asserting PASS. The optional content classifier is not auto-installed and cannot alter the structural verdict.",
     "Claude agent tools allowlists are preserved as least-privilege role boundaries, but actual Codex tool availability remains controlled by the active runtime and task permissions.",
-    "Unlike upstream script-backed pipeline wiring, an ars-full request in ARS-Codex does not by itself launch the four bibliographic resolver clients. Programmatic citation verification remains explicit, while mandatory integrity checkpoints use the default Codex browsing route unless separately authorized.",
+    "Unlike upstream script-backed pipeline wiring, an ars-full request in ARS-Codex does not by itself launch the four bibliographic indexes or DOI authority client. Programmatic citation verification remains explicit, while mandatory integrity checkpoints use the default Codex browsing route unless separately authorized.",
     "The v3.21.1 research-workflow profile substrate has no automatic planner or pipeline hook, and the inquiry branch ledger remains disabled unless ARS_INQUIRY_LEDGER=1 is explicitly selected; neither metadata surface creates runtime authority.",
     "The vendored snapshot preserves sealed promotion-bakeoff contracts, audit artifacts, and hermetic tests, but cannot independently re-prove upstream seal/reveal chronology because it does not contain the complete canonical upstream Git history.",
     "The v3.23.1 routing core is embedded in the single registered Codex router and core WORKFLOW.md files; the upstream Claude SessionStart announce remains inactive. Static routing tests and byte equality are not live-model activation measurements.",
@@ -1267,11 +1351,12 @@
     "The v3.23.1 upstream write-scope guard and timeout launcher remain inactive Claude-hook references. Codex has no PreToolUse write fence; plugin-prefixed agent normalization does not provide native Codex enforcement.",
     "gemini-4-neon is provisional with no smoke or bakeoff. gemini-4-argon is refused before dispatch, falling back to single-model verification. Historical validated labels and measurements do not transfer to Neon.",
     "The v3.23.2 cited-version rule and mandatory Stage 2.5 rerun are prompt-level contracts. Hermetic row-carrier and content checks do not establish live Codex compliance; the upstream six-session Claude fixture is not a Codex measurement. The SessionStart systemMessage and Pi structured-prompt changes are preserved only as inactive reference integrations.",
-    "The v3.24.0 review-letter attachments are advisory and unmeasured on real reviews. The suggested-reference check reports only whether an index record exists, and runs in Codex only on explicit request. The reviewer claim check's contrast gate passed gpt-6-astra through Codex, Gemini 4 Argon, and two Claude models; no other Codex model was measured; its quotation check reads only the quotation's words. The held-out panel-claim dispatcher, guard launcher, and SessionStart notice changes are inactive references in Codex.",
+    "The v3.24.0 review-letter attachments are advisory and unmeasured on real reviews. The suggested-reference check reports whether a record could be verified, and runs in Codex only on explicit request. The reviewer claim check's contrast gate passed gpt-6-astra through Codex, Gemini 4 Argon, and two Claude models; no other Codex model was measured; its quotation check reads only the quotation's words. The held-out panel-claim dispatcher, guard launcher, and SessionStart notice changes are inactive references in Codex.",
     "The v3.24.1 reviewer card confirmation is a prompt-level rule. The upstream lint pins its wording; whether Codex sessions stop at it is unmeasured. The claude.ai plugin-marketplace install, hyphenated plugin agent names, and legacy-name guard mapping are inactive Claude references, because Codex loads agent prompts by file path.",
     "The v3.24.2 repro_lock_reason discloses a gap and no script checks the details it names. The repro_lock drift test compares required keys, supported values, and a fixed set of wrong and edge-case values, not every possible value. Methods text generated by an earlier release keeps its old access sentence until the author corrects it.",
     "The v3.24.3-5 author letter, citation re-check, style boundaries, Tier 0 author/title rules, and premise assessment are prompt contracts, not measured Codex compliance. DOI resolver similarity alone does not meet the stronger prompt gate. Citation edits in chat outside the revision loop remain outside the Phase 7 re-check rule.",
     "gpt-6.3-astra remains provisional as an external verifier and does not inherit the gpt-6-astra panel-claim measurement. Anchored-reader Windows fallback tests do not establish a native Windows run. The one-to-four-premise pass can omit additional conditions without marking partial coverage and an empty needed set can produce an unsupported all-needed-premises-hold reading.",
-    "The v3.24.6 retraction check is opt-in and requires the user-written DOI list, dry-run disclosure and explicit go-ahead before network calls. It is advisory and has synthetic tests only. New writing rules, formatter repairs and E4 prompt changes remain unmeasured on live Codex sessions; held-out baseline sets are NOT_RUN."
+    "The v3.24.6 retraction check is opt-in and requires the user-written DOI list, dry-run disclosure and explicit go-ahead before network calls. It is advisory and has synthetic tests only. New writing rules, formatter repairs and E4 prompt changes remain unmeasured on live Codex sessions; held-out baseline sets are NOT_RUN.",
+    "The v3.24.7 partial-edit rule applies to the root Codex router. The optional Python planner retains its previous routing rules. Start the planner request with ars-revision followed by the edit instructions to select revision explicitly. Active workflows retain their drafts. Citation and editing rules have no live Codex evaluation. Upstream #1250 tested one IEEE case three times on Claude Code only."
   ]
 }

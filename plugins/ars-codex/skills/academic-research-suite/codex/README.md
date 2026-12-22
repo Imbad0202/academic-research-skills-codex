@@ -69,15 +69,35 @@ closed. No experiment changes the native adaptive policy or writes routing state
   envelopes, per-run resource receipts, held-out adjudications, and the local
   go/no-go report.
 
-## ARS v3.24.6 Sync
+## ARS v3.24.7 Sync
 
-The v3.24.6 patch adds an opt-in DOI-list retraction check, supported-share
-writing rules, non-blocking focus/connection checks, and formatter, resolver,
-reviewer, ledger and provenance repairs. The root router keeps the retraction
-check behind a user-written list, dry-run preview and explicit go-ahead.
-`gpt-6.3-astra` is the native Codex target and provisional OpenAI verifier;
-`gemini-4-neon` is the provisional Google verifier. Argon is refused
-before dispatch. Historical measurements do not transfer to these targets.
+The root Codex router treats an explicit request to edit part of your
+manuscript as a revision. The optional Python planner keeps its previous
+routing rules. For a partial edit, start the planner request with
+`ars-revision` followed by your instructions.
+
+Citation checks use style-specific matching keys and separate attribution
+findings.
+
+Programmatic citation verification and checks of reviewer suggestions each
+require an explicit request. Before either check, disclose that it can send
+the full DOI to `doi.org` and, if registered with DataCite or JaLC, to that
+agency for metadata. Index cache hits prevent neither lookup. Citation
+verification skips manual passport entries. Suggested references are checked
+live without the verification cache. Running `ars-full` alone starts neither
+check.
+
+The separate retraction check still requires a user-written list, dry-run preview
+and explicit go-ahead. Upgrade PyYAML manually to 6.0.5 or later with Python
+3.10 or later. The scripts do not check the installed version.
+
+The project and the optional planner default to `gpt-6.3-astra` for new
+sessions and plans. Installing the skill does not switch an active session.
+For independent cross-model verification, choose a different model family from
+the one that produced the work. Upstream's provisional verifier
+recommendations are `gpt-6.3-astra` for OpenAI and `gemini-4-neon` for Google.
+These names do not enable verification or grant permission to send content.
+The guard refuses `gemini-4-argon` before dispatch. Historical measurements do not transfer to these targets.
 Prompt conformance and fallback fixtures do not establish live-model or native
 Windows behavior. Pi and Claude hooks remain inactive upstream references.
 
@@ -121,7 +141,7 @@ Instead it provides an explicit Codex orchestration contract:
   changes are inactive Claude references; Codex loads prompts by file path;
 - an `experiment_provenance[]` entry may use `repro_lock: null` with a reason, and
   `check_repro_lock.py` now fails required values that break their field rule;
-- ARS v3.24.6 retains model tiering as advisory metadata; it is applied only
+- ARS v3.24.7 retains model tiering as advisory metadata; it is applied only
   when a Codex runtime provides explicit per-dispatch model selection;
 - the upstream write-scope guard's plugin-prefix and Windows timeout repairs
   remain inactive Claude-hook references; Codex has no `PreToolUse` write
@@ -168,7 +188,7 @@ Instead it provides an explicit Codex orchestration contract:
   provenance, staleness, disagreement, and degradation without becoming a
   clean-document certificate, agreement finding, rewrite, or consent record;
 - ordinary discovery and inline ingest use Codex browsing; `ars-full` alone
-  does not launch the four Python resolver clients, and script-backed citation
+  does not launch index or DOI authority clients, and script-backed citation
   verification remains an explicit programmatic request;
 - the v3.21 claim-standing query-plan, affirmative-consent, freshness, and
   transmission sequence is preserved as a separate user-requested advisory

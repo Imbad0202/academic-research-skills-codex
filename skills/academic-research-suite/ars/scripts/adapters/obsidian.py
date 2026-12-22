@@ -36,13 +36,16 @@ from scripts.adapters._common import (  # noqa: E402
     write_passport,
     write_rejection_log,
     parse_semicolon_names,
+    CitationKeysExhausted,
+    citekey_base,
+    citekey_needs_folding,
     ensure_unique_citekey,
     find_schema_problem,
     now_iso,
 )
 
 ADAPTER_NAME = "obsidian.py"
-ADAPTER_VERSION = "1.1.1"
+ADAPTER_VERSION = "1.1.2"
 
 SKIP_DIR_NAMES = {"_templates", ".obsidian"}
 
@@ -69,7 +72,7 @@ def declare_venue_type(fm: Any) -> tuple[str, str]:
         return declared, "user_declared"
     return "unknown", "unknown"
 
-RE_FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n(.*)$", re.DOTALL)
+RE_FRONTMATTER = re.compile(r"^---\n(.*?)\n---(?:\n(.*))?$", re.DOTALL)
 RE_H1 = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 RE_AUTHORS_LINE = re.compile(r"^\*\*Authors\*\*:\s*(.+)$", re.MULTILINE)
 RE_YEAR_LINE = re.compile(r"^\*\*Year\*\*:\s*(\d{4})\s*$", re.MULTILINE)
@@ -102,6 +105,8 @@ def split_frontmatter(content: str) -> tuple[Any, str]:
     Returns (fm, body) where:
     - fm is a dict            → valid frontmatter
     - fm is None              → no leading '---' delimiter (fall through to Convention B)
+    A closing delimiter at the end of the file, with no trailing newline, still counts
+    as frontmatter.
     - fm is _SENTINEL_MALFORMED → '---' present but YAML invalid (reject as malformed)
     """
     m = RE_FRONTMATTER.match(content)
@@ -113,10 +118,10 @@ def split_frontmatter(content: str) -> tuple[Any, str]:
         detail = str(exc) if isinstance(exc, yaml.YAMLError) else f"{type(exc).__name__}: {exc}"
         return _SENTINEL_MALFORMED, detail
     if fm is None:
-        return {}, m.group(2)
+        return {}, m.group(2) or ""
     if not isinstance(fm, dict):
         return _SENTINEL_MALFORMED, f"frontmatter parsed as {type(fm).__name__}, expected mapping"
-    return fm, m.group(2)
+    return fm, m.group(2) or ""
 
 
 def build_pointer(vault_name: str, rel_path: Path) -> str:
@@ -181,12 +186,12 @@ def _coerce_authors(raw: Any) -> tuple[list[dict] | None, str | None]:
 
 
 def process_file(
-    md_path: Path, vault_root: Path, vault_name: str, existing: set[str]
+    md_path: Path, vault_root: Path, vault_name: str
 ) -> tuple[dict | None, dict | None]:
     """Return (accepted_entry, rejection) — exactly one is None.
 
-    `existing` is a set of already-chosen citation_key values; it is
-    updated in-place when a new key is allocated.
+    The entry's `citation_key` is the key as the note gives it; main()
+    chooses the final key once every note is read.
     """
     rel = md_path.relative_to(vault_root)
     raw = md_path.read_text(encoding="utf-8")
@@ -229,8 +234,6 @@ def process_file(
                 "raw": str(rel),
             }
 
-        # Checked before ensure_unique_citekey so a rejected note does not
-        # reserve its citation key.
         doi, doi_err = coerce_doi(fm.get("doi"))
         if doi_err is not None:
             return None, {
@@ -240,10 +243,8 @@ def process_file(
                 "raw": str(rel),
             }
 
-        citation_key = ensure_unique_citekey(str(fm["citekey"]), existing)
-
         entry: dict[str, Any] = {
-            "citation_key": citation_key,
+            "citation_key": str(fm["citekey"]),
             "title": str(fm["title"]),
             "authors": authors_val,
             "year": year_val,
@@ -298,10 +299,8 @@ def process_file(
             "raw": str(rel),
         }
 
-    citation_key = ensure_unique_citekey(citekey, existing)
-
     entry = {
-        "citation_key": citation_key,
+        "citation_key": citekey,
         "title": title,
         "authors": authors,
         "year": year,
@@ -353,15 +352,19 @@ def main() -> int:
     vault_name = args.input.name
     entries: list[dict] = []
     rejected: list[dict] = []
-    existing_keys: set[str] = set()
+    # (entry, supplied key, source) for each accepted note. The keys are
+    # reserved after the loop.
+    keyed: list[tuple[dict, str, str]] = []
 
     for md in iter_markdown_files(args.input):
-        accepted, rejection = process_file(md, args.input, vault_name, existing_keys)
+        accepted, rejection = process_file(md, args.input, vault_name)
         if accepted is not None:
+            source = str(md.relative_to(args.input))
+            supplied_key = accepted["citation_key"]
+            # The cleaned key stands in until the keys are reserved below.
+            accepted["citation_key"] = citekey_base(supplied_key)
             problem = find_schema_problem(accepted)
             if problem:
-                existing_keys.discard(accepted["citation_key"])
-                source = str(md.relative_to(args.input))
                 rejected.append({
                     "source": source,
                     "reason": "invalid_field_format",
@@ -370,8 +373,50 @@ def main() -> int:
                 })
                 continue
             entries.append(accepted)
+            keyed.append((accepted, supplied_key, source))
         elif rejection is not None:
             rejected.append(rejection)
+
+    # Choose which accepted record keeps each base: unchanged keys first,
+    # then keys cleaned by dropping spaces and symbols or adding `ref`, then
+    # folded keys, with ties in vault order.
+    base_owners: dict[str, dict] = {}
+    for entry, _, _ in sorted(
+        keyed, key=lambda row: (citekey_needs_folding(row[1]), row[1] != row[0]["citation_key"]),
+    ):
+        base_owners.setdefault(entry["citation_key"], entry)
+    # Reserve only bases that an accepted record supplies as-is. A base that
+    # exists only after cleaning (such as `Aa` from `A a`) is not reserved, so
+    # duplicate suffixes keep the order they had before (#1319).
+    supplied_bases = {
+        entry["citation_key"] for entry, supplied, *_ in keyed
+        if supplied == entry["citation_key"]
+    }
+    existing_keys = set(supplied_bases)
+
+    # Assign suffixes in vault order within each folding group.
+    dropped: set[int] = set()
+    for entry, supplied_key, source in sorted(keyed, key=lambda row: citekey_needs_folding(row[1])):
+        base = entry["citation_key"]
+        if base_owners[base] is entry:
+            if base in supplied_bases:
+                continue
+            if base not in existing_keys:
+                # A cleaned or folded base that no record supplies as-is is
+                # claimed by its owner when the owner is reached.
+                existing_keys.add(base)
+                continue
+        try:
+            entry["citation_key"] = ensure_unique_citekey(supplied_key, existing_keys)
+        except CitationKeysExhausted as exc:
+            dropped.add(id(entry))
+            rejected.append({
+                "source": source,
+                "reason": "duplicate_citation_key",
+                "detail": str(exc),
+                "raw": source,
+            })
+    entries = [entry for entry in entries if id(entry) not in dropped]
 
     write_passport(args.passport, entries)
     write_rejection_log(
