@@ -9,6 +9,8 @@ All notable changes to the Codex package are documented here.
   inactive upstream scripts, one-line descriptions of six directories, and
   release status notes from v3.24.5 and v3.24.6. Routing, consent, stop and
   evidence rules are unchanged.
+- The compatibility matrix no longer gives a count of degradation mechanisms. It
+  said 23; the registry has 27.
 
 ## [3.24.7] - 2026-12-22
 
