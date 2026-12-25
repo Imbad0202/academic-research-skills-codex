@@ -4,6 +4,14 @@ All notable changes to the Codex package are documented here.
 
 ## Unreleased
 
+- Shortened the root router from 61,030 to 57,099 bytes by removing text that
+  other files already carry: the version scheme, the agent file list, the
+  inactive upstream scripts, one-line descriptions of six directories, and
+  release status notes from v3.24.5 and v3.24.6. Routing, consent, stop and
+  evidence rules are unchanged.
+- The compatibility matrix no longer gives a count of degradation mechanisms. It
+  said 23; the registry has 27.
+
 ## [3.24.7] - 2026-12-22
 
 - **Upgrade PyYAML yourself if you run the Python scripts** (ARS-Codex #56). In the
