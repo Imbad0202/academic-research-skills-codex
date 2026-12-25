@@ -58,7 +58,8 @@ that references `skills/academic-research-suite/codex/hooks/hooks.json`.
 
 ## Usage
 
-Default usage:
+Default usage, with the name of a direct skill install (after a plugin install it is
+`$ars-codex:academic-research-suite`):
 
 ```text
 Use $academic-research-suite. ars-plan Research question: How do quality assurance agencies evaluate AI governance in universities?
