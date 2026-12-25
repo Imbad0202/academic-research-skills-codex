@@ -284,3 +284,20 @@ def test_explicit_revision_alias_preserves_the_partial_edit_request(task_request
 def test_root_router_advertises_the_manuscript_edit_trigger():
     description = (SUITE_ROOT / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
     assert "edit part of my paper" in description
+
+
+@pytest.mark.parametrize("task_request", [
+    "I have a paper title: Urban Heat Islands and Sleep",
+    "幫我收斂研究問題",
+    "帮我收敛研究问题",
+    "논문을 쓰고 싶은데 연구 질문이 아직 명확하지 않아",
+])
+def test_listed_vague_topic_triggers_route_to_socratic(task_request):
+    plan = planner().plan_request(task_request, env={})
+    assert (plan["workflow"], plan["mode"]) == ("deep-research", "socratic")
+
+
+def test_plugin_skill_name_is_accepted_before_an_alias():
+    plan = planner().plan_request("Use $ars-codex:academic-research-suite ars-abstract Summarize my study.", env={})
+    assert plan["command_alias"] == "ars-abstract"
+    assert plan["dispatch_request"] == "Summarize my study."

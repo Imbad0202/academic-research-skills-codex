@@ -22,9 +22,9 @@ CODEX_ROOT = SCRIPT.parents[1]
 SUITE_ROOT = SCRIPT.parents[2]
 MANIFEST_PATH = CODEX_ROOT / "full-runtime-manifest.json"
 
-ALIAS_RE = re.compile(r"^\s*(?:(?:use\s+)?\$academic-research-suite[\s.,:;]+)?(/?ars-[a-z0-9-]+)(?![\w-])", re.IGNORECASE)
+ALIAS_RE = re.compile(r"^\s*(?:(?:use\s+)?\$(?:ars-codex:)?academic-research-suite[\s.,:;]+)?(/?ars-[a-z0-9-]+)(?![\w-])", re.IGNORECASE)
 DIRECT_MODE_RE = re.compile(r"^\s*\[direct-mode\]\s*", re.IGNORECASE)
-SKILL_SELECTOR_RE = re.compile(r"^\s*(?:use\s+)?\$academic-research-suite[\s.,:;]+", re.IGNORECASE)
+SKILL_SELECTOR_RE = re.compile(r"^\s*(?:use\s+)?\$(?:ars-codex:)?academic-research-suite[\s.,:;]+", re.IGNORECASE)
 QUESTION_RE = re.compile(
     r"\b(research question|rq|hypothesis|hypotheses|pregunta de investigación|hipótesis)\b|研究問題|研究问题|假設|假设|연구 질문|연구 문제|가설",
     re.IGNORECASE,
@@ -35,6 +35,8 @@ UNCLEAR_QUESTION_RE = re.compile(
     r"\b(research question|rq|hypothesis|hypotheses)\b\s+.{0,30}\b(still\s+)?unclear\b|"
     r"尚未.{0,20}(研究問題|研究问题)|沒有.{0,20}(研究問題|研究问题)|没有.{0,20}(研究問題|研究问题)|"
     r"(아직|명확하지|모르겠).{0,30}(연구 질문|연구 문제|무엇을 연구)|"
+    r"(연구 질문|연구 문제)(이|가|은|는)?\s*(아직\s*)?명확하지|"
+    r"(收斂|收敛)(研究問題|研究问题)|"
     r"\b(?:sin|no tengo|no hay)\s+.{0,35}\bpregunta de investigación\b|"
     r"\bpregunta de investigación\b.{0,30}\b(?:no está clara|sin definir)\b",
     re.IGNORECASE,
@@ -46,6 +48,7 @@ VAGUE_TOPIC_PATTERNS = (
     "paper on ",
     "paper topic",
     "tentative title",
+    "paper title",
     "broad topic",
     "research direction",
     "我想做一篇論文",
@@ -55,6 +58,8 @@ VAGUE_TOPIC_PATTERNS = (
     "研究方向",
     "研究主題",
     "研究主题",
+    "收斂研究問題",
+    "收敛研究问题",
     "題目是",
     "题目是",
     "논문을 쓰고 싶",

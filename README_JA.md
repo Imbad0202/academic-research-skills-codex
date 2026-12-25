@@ -117,7 +117,7 @@ Plugin ルートは `plugins/ars-codex/` です。`skills/` にはシンボリ�
 `academic-research-suite` の実体コピーが含まれるため、Windows の Codex Desktop
 plugin キャッシュでも bundled skill を正しく登録できます。
 
-インストール後は新しい Codex セッションを開き、`$academic-research-suite` を呼び出すか、
+インストール後は新しい Codex セッションを開き、`$ars-codex:academic-research-suite` を呼び出すか、
 同梱 workflow に該当する学術研究タスクを直接記述してください。
 
 ## Skill の直接インストールと更新
@@ -154,10 +154,10 @@ python "$HOME/.codex/skills/.system/skill-installer/scripts/install-skill-from-g
 
 ## 使い方
 
-`$academic-research-suite`（単数形）で明示的に呼び出し、研究タスクの説明とともにソースファイル、メモ、草稿テキスト、レビュアーコメント、または出力の制約条件を提供してください。
+プラグインとしてインストールした場合は `$ars-codex:academic-research-suite`、スキルを直接インストールした場合は `$academic-research-suite`（単数形）で明示的に呼び出します。以下の例ではプラグインの名前を使います。名前の後には半角スペースを入れてください。コロンを続けると Codex は名前を認識しません。呼び出すときは、研究タスクの説明とともにソースファイル、メモ、草稿テキスト、レビュアーコメント、または出力の制約条件を提供してください。
 
 ```text
-Use $academic-research-suite to help me plan a systematic literature review on
+Use $ars-codex:academic-research-suite to help me plan a systematic literature review on
 AI adoption in higher education quality assurance.
 ```
 
@@ -165,21 +165,21 @@ Codex アダプターはリクエストを以下の6つの ARS ワークフロ�
 
 | ワークフロー | 用途 | プロンプト例 |
 |---|---|---|
-| `deep-research` | 研究質問の精緻化、文献レビュー、システマティックレビュー、メタ分析、ファクトチェック | `Use $academic-research-suite to build a systematic review protocol for AI in higher education QA.` |
-| `academic-paper` | 論文のアウトライン、執筆、アブストラクト、リビジョン、引用フォーマット、AI 開示 | `Use $academic-research-suite to turn these notes into an IMRaD paper outline and drafting plan.` |
-| `academic-paper-reviewer` | 原稿レビュー、模擬ピアレビュー、編集判断、再レビュー | `Use $academic-research-suite to review this manuscript and produce a journal-style decision letter.` |
-| `academic-pipeline` | 整合性ゲート、レビュー、リビジョン、最終チェックを含むエンドツーエンドの研究→論文ワークフロー | `Use $academic-research-suite to run an end-to-end research-to-paper pipeline from topic to revised manuscript.` |
-| `sr-screener` | 明示的に要求した適格性ルール、タイトル／要旨・全文スクリーニング、裁定、監査、報告 | `Use $academic-research-suite: sr-screener ta-screen these records against my confirmed protocol.` |
-| `experiment-agent` | コード実験の計画、ヒューマンスタディプロトコル、統計的解釈、再現性検証 | `Use $academic-research-suite to plan a code experiment and define reproducibility checks.` |
+| `deep-research` | 研究質問の精緻化、文献レビュー、システマティックレビュー、メタ分析、ファクトチェック | `Use $ars-codex:academic-research-suite to build a systematic review protocol for AI in higher education QA.` |
+| `academic-paper` | 論文のアウトライン、執筆、アブストラクト、リビジョン、引用フォーマット、AI 開示 | `Use $ars-codex:academic-research-suite to turn these notes into an IMRaD paper outline and drafting plan.` |
+| `academic-paper-reviewer` | 原稿レビュー、模擬ピアレビュー、編集判断、再レビュー | `Use $ars-codex:academic-research-suite to review this manuscript and produce a journal-style decision letter.` |
+| `academic-pipeline` | 整合性ゲート、レビュー、リビジョン、最終チェックを含むエンドツーエンドの研究→論文ワークフロー | `Use $ars-codex:academic-research-suite to run an end-to-end research-to-paper pipeline from topic to revised manuscript.` |
+| `sr-screener` | 明示的に要求した適格性ルール、タイトル／要旨・全文スクリーニング、裁定、監査、報告 | `Use $ars-codex:academic-research-suite sr-screener ta-screen these records against my confirmed protocol.` |
+| `experiment-agent` | コード実験の計画、ヒューマンスタディプロトコル、統計的解釈、再現性検証 | `Use $ars-codex:academic-research-suite to plan a code experiment and define reproducibility checks.` |
 
 `sr-screener` の8モードは `protocol`、`quick`、`pilot`、`ta-screen`、`ft-screen`、`adjudicate`、`audit`、`report` です。スクリーニングは明示的な要求でのみ起動し、`deep-research` の `systematic-review` から自動移行しません。研究チームが適格性ルールを確認し、AI の判断を検証します。全件のタイトル／要旨スクリーニングには、チームのラベルと比較してチームが次段階へ進めたレコードを一件も見逃さない pilot が必要です。ユーザーによる override は記録します。両 reviewer が除外したレコードの再現可能な標本（最低20件、既定100件、それより少なければ全件）を senior reviewer が QC するまで、件数は暫定です。欠落した判断や形式不正の判断は pending のままです。スクリプトは合成テストの対象ですが、スクリーニング精度は未測定です。
 
 ### Claude スタイルのエイリアス
 
-Claude Code v3.7 では `/ars-*` スラッシュコマンドがインストールされます。Codex には同等のプラグインコマンドレジストリがないため、このパッケージは単一の `$academic-research-suite` スキル内でコマンドの目的をエミュレートします。どちらの形式でも使用可能です。
+Claude Code v3.7 では `/ars-*` スラッシュコマンドがインストールされます。Codex には同等のプラグインコマンドレジストリがないため、このパッケージは単一の `$ars-codex:academic-research-suite` スキル内でコマンドの目的をエミュレートします。どちらの形式でも使用可能です。
 
 ```text
-Use $academic-research-suite: ars-plan my paper on AI governance in universities.
+Use $ars-codex:academic-research-suite ars-plan my paper on AI governance in universities.
 ```
 
 または、Codex クライアントがスラッシュ付きテキストを通常のユーザーメッセージとして渡す場合:
@@ -212,7 +212,7 @@ ars-plan my paper on AI governance in universities.
 最良の結果を得るには、ワークフローの目標と現在の資料の状況を伝えてください:
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 
 Goal: write a journal article.
 Current materials: I have a literature matrix and rough findings, but no outline.
@@ -223,7 +223,7 @@ Constraints: English, APA 7, higher education policy audience.
 論文のトピックや大まかな研究方向しかなく、明確な研究質問がまだない場合は、Codex ルータが ARS のソクラテス式スコーピングから開始するようにしてください:
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 
 I want to write a paper on AI adoption in higher education quality assurance.
 I do not yet have a clear research question.
@@ -235,7 +235,7 @@ Please use SCR / Socratic dialogue to help me narrow the question first; do not 
 レビュータスクの場合、原稿または原稿へのパスと、希望するレビューモードを指定してください:
 
 ```text
-Use $academic-research-suite to review this paper.
+Use $ars-codex:academic-research-suite to review this paper.
 Mode: full review.
 Focus: methodology, contribution, citation integrity, and likely desk-reject risks.
 Output: reviewer reports plus editorial decision letter.
@@ -244,7 +244,7 @@ Output: reviewer reports plus editorial decision letter.
 段階的パイプラインの場合、Codex に全過程をサイレントに実行させるのではなく、チェックポイントを要求してください:
 
 ```text
-Use $academic-research-suite to start an academic-pipeline run.
+Use $ars-codex:academic-research-suite to start an academic-pipeline run.
 Begin with Stage 0 intake and stop after producing the pipeline dashboard.
 ```
 
@@ -261,7 +261,7 @@ Begin with Stage 0 intake and stop after producing the pipeline dashboard.
 続いてソクラテスルーティングをテストします:
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 I want to write a paper on AI adoption in higher education quality assurance.
 I do not yet have a clear research question.
 ```
@@ -273,7 +273,7 @@ CLI スモークテスト:
 ```bash
 codex exec --ephemeral --sandbox read-only \
   -C /path/to/academic-research-skills-codex \
-  'Use $academic-research-suite. Router smoke test only. User request to classify: I want to write a paper on AI adoption in higher education quality assurance, but I do not yet have a clear research question. According to the academic-research-suite router, classify the workflow and mode.'
+  'Use $ars-codex:academic-research-suite. Router smoke test only. User request to classify: I want to write a paper on AI adoption in higher education quality assurance, but I do not yet have a clear research question. According to the academic-research-suite router, classify the workflow and mode.'
 ```
 
 ### 非ブロッキング Codex 警告

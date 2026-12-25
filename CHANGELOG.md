@@ -4,6 +4,12 @@ All notable changes to the Codex package are documented here.
 
 ## Unreleased
 
+- The READMEs now give the name that loads the skill: `$ars-codex:academic-research-suite`
+  after a plugin install and `$academic-research-suite` after a direct skill
+  install, followed by a space rather than a colon (#60).
+- Optional planner: it accepts the plugin name before an `ars-*` alias, and
+  sends "I have a paper title", 幫我收斂研究問題 and the listed Korean trigger to
+  `deep-research` `socratic` mode (#60, #61).
 - Shortened the root router from 61,030 to 57,099 bytes by removing text that
   other files already carry: the version scheme, the agent file list, the
   inactive upstream scripts, one-line descriptions of six directories, and
