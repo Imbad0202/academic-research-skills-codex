@@ -297,6 +297,22 @@ def test_listed_vague_topic_triggers_route_to_socratic(task_request):
     assert (plan["workflow"], plan["mode"]) == ("deep-research", "socratic")
 
 
+@pytest.mark.parametrize("task_request", [
+    "我已收斂研究問題，請幫我規劃論文架構。",
+    "我已經收斂研究問題，請幫我規劃論文架構。",
+    "我已经收敛研究问题，请帮我规划论文大纲。",
+    "논문을 쓰고 싶은데 연구 질문은 명확하지만 논문 구성이 고민입니다.",
+])
+def test_a_settled_research_question_stays_in_paper_planning(task_request):
+    plan = planner().plan_request(task_request, env={})
+    assert (plan["workflow"], plan["mode"]) == ("academic-paper", "plan")
+
+
+def test_a_title_the_user_wants_changed_is_not_a_vague_topic():
+    plan = planner().plan_request("Please shorten my paper title: Urban Heat Islands and Sleep in Older Adults", env={})
+    assert plan["mode"] != "socratic"
+
+
 def test_plugin_skill_name_is_accepted_before_an_alias():
     plan = planner().plan_request("Use $ars-codex:academic-research-suite ars-abstract Summarize my study.", env={})
     assert plan["command_alias"] == "ars-abstract"

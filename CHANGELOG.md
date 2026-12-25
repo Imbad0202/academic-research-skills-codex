@@ -6,7 +6,8 @@ All notable changes to the Codex package are documented here.
 
 - The READMEs now give the name that loads the skill: `$ars-codex:academic-research-suite`
   after a plugin install and `$academic-research-suite` after a direct skill
-  install, followed by a space rather than a colon (#60).
+  install, with no colon after it. The router and the runtime README no longer
+  show the colon form (#60).
 - Optional planner: it accepts the plugin name before an `ars-*` alias, and
   sends "I have a paper title", 幫我收斂研究問題 and the listed Korean trigger to
   `deep-research` `socratic` mode (#60, #61).

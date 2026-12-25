@@ -205,8 +205,8 @@ Codex conversation.
 
 Invoke the suite explicitly with `$ars-codex:academic-research-suite` for the
 plugin install, or `$academic-research-suite` for the direct skill install. The
-examples below use the plugin name. Put a space after the name: with a colon
-there, Codex does not recognize it. Then
+examples below use the plugin name. Do not put a colon right after the name:
+Codex then does not recognize it. Then
 describe the research task and provide any source files, notes, draft text,
 reviewer comments, or output constraints.
 

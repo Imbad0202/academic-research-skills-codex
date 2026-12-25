@@ -10,7 +10,7 @@ patch.
 Default behavior uses native adaptive execution:
 
 ```text
-Use $academic-research-suite: ars-plan ...
+Use $academic-research-suite ars-plan ...
 ```
 
 The root router reads the relevant `ars/*/WORKFLOW.md` and agent prompt files,

@@ -154,7 +154,7 @@ python "$HOME/.codex/skills/.system/skill-installer/scripts/install-skill-from-g
 
 ## 使い方
 
-プラグインとしてインストールした場合は `$ars-codex:academic-research-suite`、スキルを直接インストールした場合は `$academic-research-suite`（単数形）で明示的に呼び出します。以下の例ではプラグインの名前を使います。名前の後には半角スペースを入れてください。コロンを続けると Codex は名前を認識しません。呼び出すときは、研究タスクの説明とともにソースファイル、メモ、草稿テキスト、レビュアーコメント、または出力の制約条件を提供してください。
+プラグインとしてインストールした場合は `$ars-codex:academic-research-suite`、スキルを直接インストールした場合は `$academic-research-suite`（単数形）で明示的に呼び出します。以下の例ではプラグインの名前を使います。名前の直後にコロンを付けないでください。付けると Codex は名前を認識しません。呼び出すときは、研究タスクの説明とともにソースファイル、メモ、草稿テキスト、レビュアーコメント、または出力の制約条件を提供してください。
 
 ```text
 Use $ars-codex:academic-research-suite to help me plan a systematic literature review on

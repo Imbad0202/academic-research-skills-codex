@@ -179,7 +179,7 @@ python "$HOME/.codex/skills/.system/skill-installer/scripts/install-skill-from-g
 
 plugin 安裝請用 `$ars-codex:academic-research-suite`，直接安裝 skill 請用
 `$academic-research-suite`（單數形式）明確呼叫套件。以下範例使用 plugin 的名稱。
-名稱後面要空一格；接冒號的話 Codex 會認不出來。呼叫後描述研究任務，
+名稱後面不要接冒號，否則 Codex 認不出來。呼叫後描述研究任務，
 並提供任何原始檔案、筆記、草稿文本、審稿意見或輸出限制。
 
 ```text

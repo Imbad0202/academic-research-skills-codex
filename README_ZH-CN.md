@@ -176,7 +176,7 @@ python3 "$HOME/.codex/skills/.system/skill-installer/scripts/install-skill-from-
 
 plugin 安装请用 `$ars-codex:academic-research-suite`，直接安装 skill 请用
 `$academic-research-suite`（单数形式）显式调用此套件。以下示例使用 plugin 的名称。
-名称后面要空一格；接冒号的话 Codex 会认不出来。调用后描述研究任务并提供任何源文件、笔记、草稿文本、审稿人意见或输出约束。
+名称后面不要接冒号，否则 Codex 认不出来。调用后描述研究任务并提供任何源文件、笔记、草稿文本、审稿人意见或输出约束。
 
 ```text
 Use $ars-codex:academic-research-suite to help me plan a systematic literature review on
