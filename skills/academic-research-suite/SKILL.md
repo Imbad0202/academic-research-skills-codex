@@ -25,14 +25,6 @@ allowed-tools: Read, Glob, Grep, WebSearch, Bash(uv *), Bash(python *), Bash(pyt
 This is a Codex adapter for the ARS suite. The vendored ARS content lives under
 `ars/`; keep it as source material and route through this file first.
 
-## Versioning
-
-This Codex package is version `3.24.7`. The repo-root `VERSION`, this
-`SKILL.md` metadata version, and `manifest.json` `adapter_version` must match.
-The base version matches the vendored ARS suite. A `+codex.N` suffix identifies a Codex-specific build.
-The exact upstream version, tag, and commit are recorded in `manifest.json`;
-historical `0.1.x` package releases retain their original numbers.
-
 ## First Rule
 
 Do not load the whole suite by default. Select one workflow, read that workflow's
@@ -317,15 +309,6 @@ those flows are actually launched here.
 - **Formatting:** choose the bibliography backend from the generated LaTeX,
   preserve full-mode uncited entries, and load `xeCJK` only for CJK content.
   Follow the formatter's numbering, year placement, font and PDF fallback rules.
-- **Models:** target `gpt-6.3-astra` for new Codex plans; the optional external
-  recommendations are `gpt-6.3-astra` and `gemini-4-neon`, both provisional.
-  The guard refuses `gemini-4-argon` before dispatch. Historical model
-  measurements do not transfer to these targets; explicit selections and
-  provider/content/cost consent remain in force.
-- **Execution boundaries:** reviewer disclosure/anchor repairs now use the
-  strengthened upstream wording. Pi and Claude hook changes stay inactive
-  references. New held-out sets remain `NOT_RUN`; static tests establish prompt
-  conformance only, not live Codex compliance or native Windows behavior.
 
 ### ARS v3.24.5 Citation, Review, and Formatter Repairs
 
@@ -363,12 +346,6 @@ those flows are actually launched here.
   formal research-ethics or human-subjects protection review of the study, using
   the user's words naming the body.
   The Activation gate in `committee_correspondence_protocol.md` decides which comments this variant covers and what to quote from the user before taking it; comments that the gate excludes take normal `revision-coach` (#907).
-- **Runtime limits:** `gpt-6.3-astra` is the upstream provisional OpenAI verifier
-  recommendation, separate from native Codex model policy and still subject to
-  provider/content/cost consent. Upstream Claude audits and SessionStart repairs
-  remain reference material. Anchored file readers include a Windows fallback;
-  hermetic tests are not native Windows validation. Prompt changes are unmeasured
-  in live Codex workflows.
 
 ### ARS v3.24.2 Experiment Locks and Methods Text
 
@@ -619,42 +596,6 @@ deliverable. Follow the closed owner/kind/result mapping and fail-closed parsing
 in `ars/scripts/cross_model_handoff.py`; malformed envelopes or results degrade
 to `unavailable` and must never be repaired by guesswork.
 
-## Canonical Agent Files
-
-Use these exact filenames. Do not invent hyphenated alternatives or rename files
-from memory.
-
-`ars/deep-research/agents/`:
-`bibliography_agent.md`, `devils_advocate_agent.md`,
-`editor_in_chief_agent.md`, `ethics_review_agent.md`,
-`meta_analysis_agent.md`, `monitoring_agent.md`,
-`report_compiler_agent.md`, `research_architect_agent.md`,
-`research_question_agent.md`, `risk_of_bias_agent.md`,
-`socratic_mentor_agent.md`, `source_verification_agent.md`,
-`synthesis_agent.md`, `timeline_extraction_agent.md`.
-
-`ars/academic-paper/agents/`:
-`abstract_bilingual_agent.md`, `argument_builder_agent.md`,
-`citation_compliance_agent.md`, `draft_writer_agent.md`,
-`formatter_agent.md`, `intake_agent.md`,
-`literature_strategist_agent.md`, `peer_reviewer_agent.md`,
-`revision_coach_agent.md`, `socratic_mentor_agent.md`,
-`structure_architect_agent.md`, `visualization_agent.md`.
-
-`ars/academic-paper-reviewer/agents/`:
-`devils_advocate_reviewer_agent.md`, `domain_reviewer_agent.md`,
-`editorial_synthesizer_agent.md`, `eic_agent.md`,
-`field_analyst_agent.md`, `methodology_reviewer_agent.md`,
-`perspective_reviewer_agent.md`.
-
-`ars/academic-pipeline/agents/`:
-`claim_ref_alignment_audit_agent.md`, `collaboration_depth_agent.md`,
-`integrity_verification_agent.md`,
-`pipeline_orchestrator_agent.md`, `state_tracker_agent.md`.
-
-`ars/experiment-agent/agents/`:
-`code_runner_agent.md`, `study_manager_agent.md`.
-
 ## Shared Resources
 
 Use `ars/shared/` for cross-workflow contracts and quality gates:
@@ -719,28 +660,11 @@ Use `ars/shared/` for cross-workflow contracts and quality gates:
   and terminal-policy effect without replacing the underlying authority.
 - `ars/shared/agents/compliance_agent.md` defines compliance checks.
 - `ars/shared/compliance_checkpoint_protocol.md`, `ars/shared/prisma_trAIce_protocol.md`, and `ars/shared/raise_framework.md` define integrity and reporting gates.
-- `ars/scripts/` contains upstream validators and reference adapters.
-- `ars/examples/` contains upstream non-PDF fixtures and templates.
-- `ars/docs/design/` contains upstream design specs referenced by ARS protocols.
-- `ars/commands/` contains upstream Claude slash-command prompt recipes.
-- `ars/hooks/` contains upstream Claude hook metadata preserved for traceability.
-- `ars/tests/` contains upstream fixture corpora used by validator tests.
 
 When an ARS file points to `shared/...`, resolve it as `ars/shared/...`.
 When it points to another workflow, resolve it under `ars/<workflow>/...`.
 When it points to root-level `scripts/...`, `examples/...`, or `docs/...`, resolve
 it under `ars/scripts/...`, `ars/examples/...`, or `ars/docs/...`.
-
-## Inactive Upstream Scripts
-
-`manifest.json` lists `inactive_upstream_scripts` that are vendored for
-traceability but are not Codex package validation gates. Do not wire them into
-Codex CI or treat them as required runtime checks unless the missing upstream
-Claude Code inputs, especially `.claude/CLAUDE.md`, are deliberately supplied.
-
-`ars/scripts/run_codex_audit.sh` is vendored because upstream ARS uses it as a
-Codex audit wrapper, but follow its own guardrail: it must not be invoked from
-the same in-LLM session that produced the audited deliverable.
 
 ## Verification Discipline
 
