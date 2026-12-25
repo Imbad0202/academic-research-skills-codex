@@ -7,7 +7,8 @@ patch.
 
 ## Runtime Profiles
 
-Default behavior uses native adaptive execution:
+Default behavior uses native adaptive execution. After a plugin install the name
+is `$ars-codex:academic-research-suite`:
 
 ```text
 Use $academic-research-suite ars-plan ...

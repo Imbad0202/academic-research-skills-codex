@@ -34,9 +34,10 @@ UNCLEAR_QUESTION_RE = re.compile(
     r"\bunclear\s+(research question|rq|hypothesis|hypotheses)\b|"
     r"\b(research question|rq|hypothesis|hypotheses)\b\s+.{0,30}\b(still\s+)?unclear\b|"
     r"尚未.{0,20}(研究問題|研究问题)|沒有.{0,20}(研究問題|研究问题)|没有.{0,20}(研究問題|研究问题)|"
-    r"(아직|명확하지|모르겠).{0,30}(연구 질문|연구 문제|무엇을 연구)|"
+    r"(아직|명확하지\s*(않|못)|모르겠).{0,30}(연구 질문|연구 문제|무엇을 연구)|"
     r"(연구 질문|연구 문제)(이|가|은|는)?\s*(아직\s*)?명확하지\s*(않|못)|"
-    r"(?<!已)(?<!已經)(?<!已经)(收斂|收敛)(研究問題|研究问题)|"
+    # Asked for, not reported as done: at the start, or after a word that asks.
+    r"(?:^|[。！？\n]|幫我|帮我|協助|协助|想|要|請|请)\s*(?:先|再)?(收斂|收敛)(研究問題|研究问题)|"
     r"\b(?:sin|no tengo|no hay)\s+.{0,35}\bpregunta de investigación\b|"
     r"\bpregunta de investigación\b.{0,30}\b(?:no está clara|sin definir)\b",
     re.IGNORECASE,

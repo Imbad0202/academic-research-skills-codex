@@ -290,6 +290,7 @@ def test_root_router_advertises_the_manuscript_edit_trigger():
     "I have a paper title: Urban Heat Islands and Sleep",
     "幫我收斂研究問題",
     "帮我收敛研究问题",
+    "我想先收斂研究問題",
     "논문을 쓰고 싶은데 연구 질문이 아직 명확하지 않아",
 ])
 def test_listed_vague_topic_triggers_route_to_socratic(task_request):
@@ -300,8 +301,10 @@ def test_listed_vague_topic_triggers_route_to_socratic(task_request):
 @pytest.mark.parametrize("task_request", [
     "我已收斂研究問題，請幫我規劃論文架構。",
     "我已經收斂研究問題，請幫我規劃論文架構。",
+    "我已經成功收斂研究問題，請幫我規劃論文架構。",
     "我已经收敛研究问题，请帮我规划论文大纲。",
     "논문을 쓰고 싶은데 연구 질문은 명확하지만 논문 구성이 고민입니다.",
+    "논문을 쓰고 싶은데 연구 질문은 명확하지만 이 연구 질문에 맞는 논문 구성이 고민입니다.",
 ])
 def test_a_settled_research_question_stays_in_paper_planning(task_request):
     plan = planner().plan_request(task_request, env={})
