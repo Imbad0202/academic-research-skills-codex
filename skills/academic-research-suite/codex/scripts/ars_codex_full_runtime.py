@@ -29,11 +29,6 @@ QUESTION_RE = re.compile(
     r"\b(research question|rq|hypothesis|hypotheses|pregunta de investigación|hipótesis)\b|研究問題|研究问题|假設|假设|연구 질문|연구 문제|가설",
     re.IGNORECASE,
 )
-_ASK = (
-    "想|要|先|請問|请问|請|请|幫忙|帮忙|幫|帮|協助|协助|引導|引导|帶|带|陪|教|需要|希望能|希望|麻煩|麻烦|"
-    "可以|能不能|能否|打算"
-)
-_WITH = "我們|我们|我|你|您|再|現在|现在|一起|跟|和"
 UNCLEAR_QUESTION_RE = re.compile(
     r"(do not|don't|does not|doesn't|not yet|without|no)\s+.{0,40}\b(research question|rq|hypothesis|hypotheses)\b|"
     r"\bunclear\s+(research question|rq|hypothesis|hypotheses)\b|"
@@ -41,12 +36,14 @@ UNCLEAR_QUESTION_RE = re.compile(
     r"尚未.{0,20}(研究問題|研究问题)|沒有.{0,20}(研究問題|研究问题)|没有.{0,20}(研究問題|研究问题)|"
     r"(아직|명확하지\s*(않|못)|모르겠).{0,30}(연구 질문|연구 문제|무엇을 연구)|"
     r"(연구 질문|연구 문제)(이|가|은|는)?\s*(아직\s*)?명확하지\s*(않|못)|"
-    # Asked for, not reported as done: the clause holds nothing else, or a run of words that ask comes before it.
-    rf"(?:^|[，。！？,.!?\n])\s*(?:(?:{_WITH})*(?:{_ASK})(?:{_WITH}|{_ASK})*(?:收斂|收敛)(?:研究問題|研究问题)|"
-    r"(?:收斂|收敛)(?:研究問題|研究问题)\s*(?:$|[，。！？,.!?\n]))|"
     r"\b(?:sin|no tengo|no hay)\s+.{0,35}\bpregunta de investigación\b|"
     r"\bpregunta de investigación\b.{0,30}\b(?:no está clara|sin definir)\b",
     re.IGNORECASE,
+)
+
+# The listed trigger as a whole sentence. Anything around it may report the work as done.
+NARROW_QUESTION_RE = re.compile(
+    r"(?:^|[。！？.!?\n])\s*(?:請|请)?(?:幫我|帮我)(?:收斂|收敛)(?:研究問題|研究问题)\s*(?:$|[。！？.!?\n])"
 )
 
 VAGUE_TOPIC_PATTERNS = (
@@ -65,8 +62,6 @@ VAGUE_TOPIC_PATTERNS = (
     "研究方向",
     "研究主題",
     "研究主题",
-    "收斂研究問題",
-    "收敛研究问题",
     "題目是",
     "题目是",
     "논문을 쓰고 싶",
@@ -261,7 +256,8 @@ def is_vague_paper_topic(request: str) -> bool:
     has_topic_signal = any(pattern.lower() in lowered for pattern in VAGUE_TOPIC_PATTERNS)
     has_clear_question = bool(QUESTION_RE.search(request)) and not bool(UNCLEAR_QUESTION_RE.search(request))
     explicit_skip = "skip scoping" in lowered or "do not ask" in lowered
-    return has_topic_signal and not has_clear_question and not explicit_skip
+    asks_to_narrow = bool(NARROW_QUESTION_RE.search(request))
+    return (asks_to_narrow or (has_topic_signal and not has_clear_question)) and not explicit_skip
 
 
 def infer_natural_route(request: str) -> tuple[str, str, str]:
