@@ -149,7 +149,7 @@ Codex Desktop installs portable on Windows, where plugin caches may materialize
 symlinks as plain text files and skip bundled skill registration.
 
 Open a new Codex conversation after installation, then invoke
-`$academic-research-suite` or describe an academic research task that matches
+`$ars-codex:academic-research-suite` or describe an academic research task that matches
 the bundled workflow.
 
 ## Direct Skill Install Or Update
@@ -203,12 +203,15 @@ Codex conversation.
 
 ## Usage
 
-Invoke the suite explicitly with `$academic-research-suite` (singular), then
+Invoke the suite explicitly with `$ars-codex:academic-research-suite` for the
+plugin install, or `$academic-research-suite` for the direct skill install. The
+examples below use the plugin name. Do not put a colon right after the name:
+Codex then does not recognize it. Then
 describe the research task and provide any source files, notes, draft text,
 reviewer comments, or output constraints.
 
 ```text
-Use $academic-research-suite to help me plan a systematic literature review on
+Use $ars-codex:academic-research-suite to help me plan a systematic literature review on
 AI adoption in higher education quality assurance.
 ```
 
@@ -216,12 +219,12 @@ The Codex adapter routes the request to one of six ARS workflows:
 
 | Workflow | Use when you need | Example prompt |
 |---|---|---|
-| `deep-research` | Research question refinement, literature review, systematic review, meta-analysis, fact-checking | `Use $academic-research-suite to build a systematic review protocol for AI in higher education QA.` |
-| `academic-paper` | Paper outline, drafting, abstract, revision, citation formatting, AI disclosure | `Use $academic-research-suite to turn these notes into an IMRaD paper outline and drafting plan.` |
-| `academic-paper-reviewer` | Manuscript review, simulated peer review, editorial decision, re-review | `Use $academic-research-suite to review this manuscript and produce a journal-style decision letter.` |
-| `academic-pipeline` | End-to-end research-to-paper workflow with integrity gates, review, revision, and final checks | `Use $academic-research-suite to run an end-to-end research-to-paper pipeline from topic to revised manuscript.` |
-| `sr-screener` | Explicitly requested protocol rules, title/abstract or full-text screening, adjudication, audit, and reporting | `Use $academic-research-suite: sr-screener ta-screen these records against my confirmed protocol.` |
-| `experiment-agent` | Code experiment planning, human study protocol, statistical interpretation, reproducibility validation | `Use $academic-research-suite to plan a code experiment and define reproducibility checks.` |
+| `deep-research` | Research question refinement, literature review, systematic review, meta-analysis, fact-checking | `Use $ars-codex:academic-research-suite to build a systematic review protocol for AI in higher education QA.` |
+| `academic-paper` | Paper outline, drafting, abstract, revision, citation formatting, AI disclosure | `Use $ars-codex:academic-research-suite to turn these notes into an IMRaD paper outline and drafting plan.` |
+| `academic-paper-reviewer` | Manuscript review, simulated peer review, editorial decision, re-review | `Use $ars-codex:academic-research-suite to review this manuscript and produce a journal-style decision letter.` |
+| `academic-pipeline` | End-to-end research-to-paper workflow with integrity gates, review, revision, and final checks | `Use $ars-codex:academic-research-suite to run an end-to-end research-to-paper pipeline from topic to revised manuscript.` |
+| `sr-screener` | Explicitly requested protocol rules, title/abstract or full-text screening, adjudication, audit, and reporting | `Use $ars-codex:academic-research-suite sr-screener ta-screen these records against my confirmed protocol.` |
+| `experiment-agent` | Code experiment planning, human study protocol, statistical interpretation, reproducibility validation | `Use $ars-codex:academic-research-suite to plan a code experiment and define reproducibility checks.` |
 
 `sr-screener` has eight modes: `protocol`, `quick`, `pilot`, `ta-screen`,
 `ft-screen`, `adjudicate`, `audit`, and `report`. Screening starts only on an
@@ -238,10 +241,10 @@ scripts; screening accuracy has not been measured.
 
 Claude Code v3.7 installs `/ars-*` slash commands. Codex does not have the same
 plugin command registry, so this package emulates the command intent inside the
-single `$academic-research-suite` skill. Use either form:
+single `$ars-codex:academic-research-suite` skill. Use either form:
 
 ```text
-Use $academic-research-suite: ars-plan my paper on AI governance in universities.
+Use $ars-codex:academic-research-suite ars-plan my paper on AI governance in universities.
 ```
 
 or, when your Codex client passes slash-prefixed text through as a normal user
@@ -280,7 +283,7 @@ For best results, start with the workflow goal and the current state of your
 materials:
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 
 Goal: write a journal article.
 Current materials: I have a literature matrix and rough findings, but no outline.
@@ -293,7 +296,7 @@ clear research question, the Codex router should start with ARS Socratic
 scoping:
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 
 I want to write a paper on AI adoption in higher education quality assurance.
 I do not yet have a clear research question.
@@ -308,7 +311,7 @@ For review tasks, provide the manuscript or a path to the manuscript, plus the
 review mode you want:
 
 ```text
-Use $academic-research-suite to review this paper.
+Use $ars-codex:academic-research-suite to review this paper.
 Mode: full review.
 Focus: methodology, contribution, citation integrity, and likely desk-reject risks.
 Output: reviewer reports plus editorial decision letter.
@@ -318,7 +321,7 @@ For staged pipelines, ask for a checkpoint instead of asking Codex to run the
 entire process silently:
 
 ```text
-Use $academic-research-suite to start an academic-pipeline run.
+Use $ars-codex:academic-research-suite to start an academic-pipeline run.
 Begin with Stage 0 intake and stop after producing the pipeline dashboard.
 ```
 
@@ -335,7 +338,7 @@ Expected: one ARS entry only.
 Then test Socratic routing:
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 I want to write a paper on AI adoption in higher education quality assurance.
 I do not yet have a clear research question.
 ```
@@ -347,7 +350,7 @@ CLI smoke test:
 ```bash
 codex exec --ephemeral --sandbox read-only \
   -C /path/to/academic-research-skills-codex \
-  'Use $academic-research-suite. Router smoke test only. User request to classify: I want to write a paper on AI adoption in higher education quality assurance, but I do not yet have a clear research question. According to the academic-research-suite router, classify the workflow and mode.'
+  'Use $ars-codex:academic-research-suite. Router smoke test only. User request to classify: I want to write a paper on AI adoption in higher education quality assurance, but I do not yet have a clear research question. According to the academic-research-suite router, classify the workflow and mode.'
 ```
 
 Maintainer quality gates:

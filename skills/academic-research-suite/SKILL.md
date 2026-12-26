@@ -167,7 +167,7 @@ intent. If the user's request starts with a slash alias (`/ars-plan`) or a plain
 alias (`ars-plan`), treat it as a mode shortcut, strip the alias token from the
 task text, read the matching `ars/commands/ars-*.md` prompt recipe, then route
 to the workflow `WORKFLOW.md` below. An optional leading skill selector such as
-`Use $academic-research-suite: ars-plan ...` is also accepted.
+`Use $academic-research-suite ars-plan ...` is also accepted.
 
 The `model:` field in command frontmatter is a Claude routing hint only. Codex
 does not translate it into an Opus/Sonnet model pin. Apply the Codex model

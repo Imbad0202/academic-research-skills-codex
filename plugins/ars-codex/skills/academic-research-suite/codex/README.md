@@ -10,8 +10,10 @@ patch.
 Default behavior uses native adaptive execution:
 
 ```text
-Use $academic-research-suite: ars-plan ...
+Use $ars-codex:academic-research-suite ars-plan ...
 ```
+
+After a direct skill install the name is `$academic-research-suite`.
 
 The root router reads the relevant `ars/*/WORKFLOW.md` and agent prompt files,
 then works inline or delegates useful independent work through native collaboration.

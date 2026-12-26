@@ -131,7 +131,7 @@ Plugin 根目录为 `plugins/ars-codex/`。其中的 `skills/` 是
 `academic-research-suite` 的实体副本而不是符号链接，确保 Windows 上的
 Codex Desktop plugin 缓存也能正确注册 bundled skill。
 
-安装后请打开新的 Codex 对话，然后调用 `$academic-research-suite`，或直接描述符合
+安装后请打开新的 Codex 对话，然后调用 `$ars-codex:academic-research-suite`，或直接描述符合
 内置 workflow 的学术研究任务。
 
 ## 直接安装或更新 Skill
@@ -174,10 +174,12 @@ python3 "$HOME/.codex/skills/.system/skill-installer/scripts/install-skill-from-
 
 ## 使用方法
 
-使用 `$academic-research-suite`（单数形式）显式调用此套件，然后描述研究任务并提供任何源文件、笔记、草稿文本、审稿人意见或输出约束。
+plugin 安装请用 `$ars-codex:academic-research-suite`，直接安装 skill 请用
+`$academic-research-suite`（单数形式）显式调用此套件。以下示例使用 plugin 的名称。
+名称后面不要接冒号，否则 Codex 认不出来。调用后描述研究任务并提供任何源文件、笔记、草稿文本、审稿人意见或输出约束。
 
 ```text
-Use $academic-research-suite to help me plan a systematic literature review on
+Use $ars-codex:academic-research-suite to help me plan a systematic literature review on
 AI adoption in higher education quality assurance.
 ```
 
@@ -185,12 +187,12 @@ Codex adapter 会将请求路由到以下六个 ARS workflow 之一：
 
 | Workflow | 适用场景 | 示例提示词 |
 |---|---|---|
-| `deep-research` | 研究问题精炼、文献综述、系统综述、元分析、事实核查 | `Use $academic-research-suite to build a systematic review protocol for AI in higher education QA.` |
-| `academic-paper` | 论文大纲、起草、摘要、修订、引用格式化、AI 使用声明 | `Use $academic-research-suite to turn these notes into an IMRaD paper outline and drafting plan.` |
-| `academic-paper-reviewer` | 稿件审阅、模拟同行评审、编辑决策、复审 | `Use $academic-research-suite to review this manuscript and produce a journal-style decision letter.` |
-| `academic-pipeline` | 端到端的研究到论文 workflow，含完整性检查、审阅、修订和最终检查 | `Use $academic-research-suite to run an end-to-end research-to-paper pipeline from topic to revised manuscript.` |
-| `sr-screener` | 明确要求的 eligibility 规则、标题／摘要或全文筛选、争议裁决、审计与报告 | `Use $academic-research-suite: sr-screener ta-screen these records against my confirmed protocol.` |
-| `experiment-agent` | 代码实验规划、人类研究协议、统计解读、可重复性验证 | `Use $academic-research-suite to plan a code experiment and define reproducibility checks.` |
+| `deep-research` | 研究问题精炼、文献综述、系统综述、元分析、事实核查 | `Use $ars-codex:academic-research-suite to build a systematic review protocol for AI in higher education QA.` |
+| `academic-paper` | 论文大纲、起草、摘要、修订、引用格式化、AI 使用声明 | `Use $ars-codex:academic-research-suite to turn these notes into an IMRaD paper outline and drafting plan.` |
+| `academic-paper-reviewer` | 稿件审阅、模拟同行评审、编辑决策、复审 | `Use $ars-codex:academic-research-suite to review this manuscript and produce a journal-style decision letter.` |
+| `academic-pipeline` | 端到端的研究到论文 workflow，含完整性检查、审阅、修订和最终检查 | `Use $ars-codex:academic-research-suite to run an end-to-end research-to-paper pipeline from topic to revised manuscript.` |
+| `sr-screener` | 明确要求的 eligibility 规则、标题／摘要或全文筛选、争议裁决、审计与报告 | `Use $ars-codex:academic-research-suite sr-screener ta-screen these records against my confirmed protocol.` |
+| `experiment-agent` | 代码实验规划、人类研究协议、统计解读、可重复性验证 | `Use $ars-codex:academic-research-suite to plan a code experiment and define reproducibility checks.` |
 
 `sr-screener` 提供八种模式：`protocol`、`quick`、`pilot`、`ta-screen`、
 `ft-screen`、`adjudicate`、`audit`、`report`。只有明确要求才启动筛选，
@@ -203,10 +205,10 @@ Codex adapter 会将请求路由到以下六个 ARS workflow 之一：
 
 ### Claude 风格别名
 
-Claude Code v3.7 安装了 `/ars-*` 斜杠命令。Codex 没有相同的 plugin 命令注册机制，因此本包在单个 `$academic-research-suite` skill 内部模拟了这些命令的意图。可使用以下任一形式：
+Claude Code v3.7 安装了 `/ars-*` 斜杠命令。Codex 没有相同的 plugin 命令注册机制，因此本包在单个 `$ars-codex:academic-research-suite` skill 内部模拟了这些命令的意图。可使用以下任一形式：
 
 ```text
-Use $academic-research-suite: ars-plan my paper on AI governance in universities.
+Use $ars-codex:academic-research-suite ars-plan my paper on AI governance in universities.
 ```
 
 或者，当你的 Codex 客户端将斜杠前缀文本作为普通用户消息传递时：
@@ -243,7 +245,7 @@ ars-plan my paper on AI governance in universities.
 为获得最佳效果，请在开始时说明 workflow 目标和当前材料的准备状态：
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 
 Goal: write a journal article.
 Current materials: I have a literature matrix and rough findings, but no outline.
@@ -254,7 +256,7 @@ Constraints: English, APA 7, higher education policy audience.
 如果你只有一个论文主题或大致研究方向，尚未形成明确的研究问题，Codex router 应首先启动 ARS Socratic 范围界定：
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 
 I want to write a paper on AI adoption in higher education quality assurance.
 I do not yet have a clear research question.
@@ -266,7 +268,7 @@ Please use SCR / Socratic dialogue to help me narrow the question first; do not 
 对于审阅任务，请提供稿件或稿件路径，以及你想要的审阅模式：
 
 ```text
-Use $academic-research-suite to review this paper.
+Use $ars-codex:academic-research-suite to review this paper.
 Mode: full review.
 Focus: methodology, contribution, citation integrity, and likely desk-reject risks.
 Output: reviewer reports plus editorial decision letter.
@@ -275,7 +277,7 @@ Output: reviewer reports plus editorial decision letter.
 对于分阶段 pipeline，请要求设置检查点，而不是让 Codex 静默运行整个过程：
 
 ```text
-Use $academic-research-suite to start an academic-pipeline run.
+Use $ars-codex:academic-research-suite to start an academic-pipeline run.
 Begin with Stage 0 intake and stop after producing the pipeline dashboard.
 ```
 
@@ -292,7 +294,7 @@ Begin with Stage 0 intake and stop after producing the pipeline dashboard.
 然后测试 Socratic 路由：
 
 ```text
-Use $academic-research-suite.
+Use $ars-codex:academic-research-suite.
 I want to write a paper on AI adoption in higher education quality assurance.
 I do not yet have a clear research question.
 ```
@@ -304,7 +306,7 @@ CLI 冒烟测试：
 ```bash
 codex exec --ephemeral --sandbox read-only \
   -C /path/to/academic-research-skills-codex \
-  'Use $academic-research-suite. Router smoke test only. User request to classify: I want to write a paper on AI adoption in higher education quality assurance, but I do not yet have a clear research question. According to the academic-research-suite router, classify the workflow and mode.'
+  'Use $ars-codex:academic-research-suite. Router smoke test only. User request to classify: I want to write a paper on AI adoption in higher education quality assurance, but I do not yet have a clear research question. According to the academic-research-suite router, classify the workflow and mode.'
 ```
 
 维护者质量闸门：
