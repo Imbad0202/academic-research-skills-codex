@@ -41,9 +41,10 @@ UNCLEAR_QUESTION_RE = re.compile(
     re.IGNORECASE,
 )
 
-# The listed trigger as a whole sentence. Anything around it may report the work as done.
+# The listed trigger as a whole sentence. Anything around it may report the work as done, and in
+# 幫我收斂研究問題.md the period belongs to a file name.
 NARROW_QUESTION_RE = re.compile(
-    r"(?:^|[。！？.!?\n])\s*(?:請|请)?(?:幫我|帮我)(?:收斂|收敛)(?:研究問題|研究问题)\s*(?:$|[。！？.!?\n])"
+    r"(?:^|[。！？.!?\n])\s*(?:請|请)?(?:幫我|帮我)(?:收斂|收敛)(?:研究問題|研究问题)\s*(?:$|[。！？\n]|[.!?](?![0-9A-Za-z]))"
 )
 
 VAGUE_TOPIC_PATTERNS = (
