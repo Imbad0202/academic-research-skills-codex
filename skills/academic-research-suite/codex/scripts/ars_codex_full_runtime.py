@@ -41,11 +41,9 @@ UNCLEAR_QUESTION_RE = re.compile(
     re.IGNORECASE,
 )
 
-# The listed trigger as a whole sentence. Anything around it may report the work as done, and in
-# 幫我收斂研究問題.md the period belongs to a file name.
-NARROW_QUESTION_RE = re.compile(
-    r"(?:^|[。！？.!?\n])\s*(?:請|请)?(?:幫我|帮我)(?:收斂|收敛)(?:研究問題|研究问题)\s*(?:$|[。！？\n]|[.!?](?![0-9A-Za-z]))"
-)
+# The listed trigger as the whole request. Anything around it may report the work as done, or
+# make it part of a file name (幫我收斂研究問題.md).
+NARROW_QUESTION_RE = re.compile(r"\s*(?:請|请)?(?:幫我|帮我)(?:收斂|收敛)(?:研究問題|研究问题)[\s。！？.!?]*")
 
 VAGUE_TOPIC_PATTERNS = (
     "i want to write a paper",
@@ -257,7 +255,7 @@ def is_vague_paper_topic(request: str) -> bool:
     has_topic_signal = any(pattern.lower() in lowered for pattern in VAGUE_TOPIC_PATTERNS)
     has_clear_question = bool(QUESTION_RE.search(request)) and not bool(UNCLEAR_QUESTION_RE.search(request))
     explicit_skip = "skip scoping" in lowered or "do not ask" in lowered
-    asks_to_narrow = bool(NARROW_QUESTION_RE.search(request))
+    asks_to_narrow = bool(NARROW_QUESTION_RE.fullmatch(request))
     return (asks_to_narrow or (has_topic_signal and not has_clear_question)) and not explicit_skip
 
 

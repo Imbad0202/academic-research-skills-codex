@@ -290,8 +290,8 @@ def test_root_router_advertises_the_manuscript_edit_trigger():
     "I have a paper title: Urban Heat Islands and Sleep",
     "幫我收斂研究問題",
     "帮我收敛研究问题",
-    "我在寫論文。請幫我收斂研究問題。",
-    "幫我收斂研究問題. 我想研究睡眠。",
+    "請幫我收斂研究問題。",
+    "幫我收斂研究問題!\n",
     "논문을 쓰고 싶은데 연구 질문이 아직 명확하지 않아",
 ])
 def test_listed_vague_topic_triggers_route_to_socratic(task_request):
@@ -314,6 +314,7 @@ def test_listed_vague_topic_triggers_route_to_socratic(task_request):
     "老師說沒有問題，已經幫我收斂研究問題，請幫我規劃論文架構。",
     "幫我收斂研究問題，這件事老師做完了，請規劃論文架構。",
     "幫我收斂研究問題.md 是上次的紀錄，請依照裡面的結論規劃論文架構。",
+    "幫我收斂研究問題.草稿.md 是上次的紀錄，請依照裡面的結論規劃論文架構。",
     "我已经收敛研究问题，请帮我规划论文大纲。",
     "논문을 쓰고 싶은데 연구 질문은 명확하지만 논문 구성이 고민입니다.",
     "논문을 쓰고 싶은데 연구 질문은 명확하지만 이 연구 질문에 맞는 논문 구성이 고민입니다.",
