@@ -135,7 +135,16 @@ def test_drift_while_fetching(execute, change):
         execute(snapshots=[metadata(), {**metadata(), **change}])
 
 
-@pytest.mark.parametrize("diff", ["", DIFF * 2, DIFF + "GIT binary patch", DIFF + "字" * 14000])
+def test_quoted_binary_markers_inside_text_are_data(execute):
+    diff = DIFF + "+GIT binary patch\n-Binary files a/x and b/x differ\n"
+    _, summary = execute(diff=diff, SEND="false")
+    assert "Preflight only" in summary
+
+
+@pytest.mark.parametrize("diff", [
+    "", DIFF * 2, DIFF + "GIT binary patch\n", DIFF + "Binary files a/x and b/x differ\n",
+    DIFF + "字" * 14000,
+])
 def test_rejects_incomplete_or_oversized_input(execute, diff):
     with pytest.raises(SystemExit, match="NOT_RUN"):
         execute(diff=diff)

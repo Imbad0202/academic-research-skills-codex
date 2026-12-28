@@ -75,7 +75,8 @@ jobs:
           diff = subprocess.check_output(['gh', 'api', endpoint, '-H', 'Accept: application/vnd.github.diff']).decode()
           require(metadata() == (base, count), 'PR changed while reading')
           require(len(re.findall('^diff --git ', diff, re.M)) == count, 'incomplete file list')
-          require('Binary files ' not in diff and 'GIT binary patch' not in diff, 'binary diff')
+          # Hunk lines carry a prefix. Only reject Git's own binary markers.
+          require(not re.search(r'^(?:Binary files .+ differ|GIT binary patch)$', diff, re.M), 'binary diff')
           # Keep untrusted text on one output line and below the runner's per-variable size limit.
           packet = json.dumps({'base': base, 'head': head, 'diff': diff}, ensure_ascii=True)
           require(len(packet) <= 80000, 'review large changes separately')
