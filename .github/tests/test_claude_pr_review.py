@@ -141,6 +141,7 @@ def test_untrusted_diff_stays_one_output_value(execute, key, oauth):
     output, summary = execute(diff=diff, HAS_KEY=key, HAS_OAUTH=oauth)
     base, data = output.splitlines()
     assert base == "base=" + BASE
+    assert data.startswith("data=")
     assert json.loads(data.removeprefix("data=")) == {"base": BASE, "head": HEAD, "diff": diff}
     assert not summary
 
@@ -148,7 +149,9 @@ def test_untrusted_diff_stays_one_output_value(execute, key, oauth):
 def test_allowed_diff_is_sent_whole(execute):
     diff = make_diff("+" + "a" * 79000)
     output, _ = execute(diff=diff)
-    assert json.loads(output.splitlines()[1].removeprefix("data="))["diff"] == diff
+    data = output.splitlines()[1]
+    assert data.startswith("data=")
+    assert json.loads(data.removeprefix("data="))["diff"] == diff
 
 
 @pytest.mark.parametrize("overrides", [
@@ -219,6 +222,7 @@ def test_no_false_clean_result(execute, overrides):
 @pytest.mark.parametrize("text,shown", [
     ("a\tb\r\nc", "a b c"),
     ("\U0001f469\u200d\U0001f4bb.md", "\U0001f469[U+200D]\U0001f4bb.md"),
+    ("a\u001cb\u001fc\u0085d.md", "a[U+001C]b[U+001F]c[U+0085]d.md"),
     ("safe\u202egpj.exe", "safe[U+202E]gpj.exe"),
     ("\x1b[31mred\ud800", "[U+001B][31mred[U+D800]"),
 ])

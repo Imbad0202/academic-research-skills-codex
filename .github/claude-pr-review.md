@@ -46,12 +46,13 @@ checks out or executes the PR.
    the run stops before it calls Claude. Otherwise it sends the public diff
    and both SHAs to Anthropic. Workflow logs and the summary are public.
    Sonnet is limited to three turns and the job has an eight-minute timeout.
-   The USD 1 CLI budget uses an estimate and actual charges can exceed it. See [CLI limits](https://code.claude.com/docs/en/cli-reference).
+   The USD 1 CLI budget uses an estimate and actual charges can exceed it.
+   See [CLI limits](https://code.claude.com/docs/en/cli-reference).
 4. Read the Traditional Chinese run summary for up to three findings and
-   coverage limits. An invisible character appears as a code such as
-   `[U+200D]`. Verify each finding. Obtain Gemini's assessment of the same SHA
-   separately. If either revision changes, discard the old report.
-   This workflow has no PR comment, approval, branch update or merge step.
+   coverage limits. Control and format characters appear as codes such
+   as `[U+200D]`, except tabs and line breaks, which become spaces. Verify each
+   finding. Obtain Gemini's assessment of the same SHA separately. If either
+   revision changes, discard the old report. This workflow has no PR comment, approval, branch update or merge step.
 
 The CLI equivalent for preflight uses an open PR number in place of `123` and
 its full head commit in place of the zeros.

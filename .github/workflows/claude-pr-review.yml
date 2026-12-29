@@ -178,9 +178,10 @@ jobs:
               if not isinstance(text, str) or not text.strip() or len(text) > 600:
                   raise SystemExit('INVALID - empty or oversized text')
               # Print control and format characters as codes, so none can hide or reorder text.
-              shown = (f'[U+{ord(c):04X}]' if unicodedata.category(c).startswith('C') else c
-                       for c in ' '.join(text.split()))
-              return html.escape(''.join(shown))
+              # Do this before collapsing spaces, because split() also drops U+001C to U+001F.
+              shown = (c if c in '\t\r\n' or not unicodedata.category(c).startswith('C')
+                       else f'[U+{ord(c):04X}]' for c in text)
+              return html.escape(' '.join(''.join(shown).split()))
 
           lines = [clean(item) for item in items] or ['Claude 在這份差異中未提出問題。']
           lines.append('範圍限制　' + clean(result['limits']))
