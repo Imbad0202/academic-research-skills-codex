@@ -67,7 +67,8 @@ jobs:
           if env['SEND'] == 'true':
               require(env['HAS_KEY'] != env['HAS_OAUTH'], 'configure exactly one Claude credential')
               require(re.fullmatch('[0-9a-f]{64}', env['CONFIRMED']), 'run a preflight first and enter its SHA-256')
-          endpoint = 'repos/' + env['GITHUB_REPOSITORY'] + '/pulls/' + n
+          repo = 'repos/' + env['GITHUB_REPOSITORY']
+          endpoint = repo + '/pulls/' + n
 
           def metadata():
               pr = json.loads(subprocess.check_output(['gh', 'api', endpoint]))
@@ -78,7 +79,9 @@ jobs:
               return pr['base']['sha'], pr['changed_files']
 
           base, count = metadata()
-          diff = subprocess.check_output(['gh', 'api', endpoint, '-H', 'Accept: application/vnd.github.diff'])
+          # Ask for these two commits. The PR's own diff follows its newest head.
+          compare = f'{repo}/compare/{base}...{head}'
+          diff = subprocess.check_output(['gh', 'api', compare, '-H', 'Accept: application/vnd.github.diff'])
           # Git's default check for binary files can miss a NUL byte after the first 8,000 bytes.
           require(b'\0' not in diff, 'binary diff')
           try:
@@ -97,11 +100,11 @@ jobs:
           digest = hashlib.sha256(packet.encode()).hexdigest()
           if env['SEND'] == 'true':
               require(env['CONFIRMED'] == digest, 'the PR differs from the preflight')
-              with open(env['GITHUB_OUTPUT'], 'a') as out:
+              with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
                   print('base=' + base, file=out)
                   print('data=' + packet, file=out)
           else:
-              with open(env['GITHUB_STEP_SUMMARY'], 'a') as out:
+              with open(env['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
                   print(f'### Preflight only · PR #{n}\n\nClaude was not called. No review was performed.', file=out)
                   print(f'\nBase {base} · Head {head}\n\n{count} files · {len(packet)} bytes of JSON\n\nSHA-256 {digest}', file=out)
                   # The PR page follows the newest head. This page stays on these two commits.
@@ -128,7 +131,8 @@ jobs:
             parity, separately pinned sources, and consent boundaries where applicable.
             Respect deliberate platform adaptations. For each finding give the file,
             hunk, impact and one verification step. Use an empty array if none are supported.
-            Give coverage limits. Write in Traditional Chinese. Do not include links,
+            Give coverage limits. Write in Traditional Chinese. Write each finding and the
+            limits as one paragraph of at most 400 characters. Do not include links,
             sensitive data, long excerpts or claims that you executed tests.
             ${{ steps.packet.outputs.data }}
           # Use an explicit empty tool list. The pinned parser drops a standalone empty argument.
@@ -169,16 +173,17 @@ jobs:
           if not isinstance(items, list) or len(items) > 3:
               raise SystemExit('INVALID - unexpected finding count')
 
+          # The prompt asks for 400 characters. 600 is the publishing limit, so a small overrun passes.
           def clean(text):
               if not isinstance(text, str) or not text.strip() or len(text) > 600:
                   raise SystemExit('INVALID - empty or oversized text')
-              if any(unicodedata.category(c).startswith('C') and c != '\n' for c in text):
+              if any(unicodedata.category(c).startswith('C') and c not in '\t\r\n' for c in text):
                   raise SystemExit('INVALID - control characters')
               return html.escape(' '.join(text.split()))
 
           lines = [clean(item) for item in items] or ['Claude 在這份差異中未提出問題。']
           lines.append('範圍限制　' + clean(result['limits']))
-          with open(env['GITHUB_STEP_SUMMARY'], 'a') as out:
+          with open(env['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
               print(f'### ARS-Codex · Claude 複審意見 · PR #{n}\n\nBase {base} · Head {head}\n', file=out)
               print('Codex 負責維護。本次只含 Claude 的意見，Gemini 另行複審。合併由維護者決定。\n', file=out)
               # Code text wraps on narrow screens, and GitHub does not turn it into links.

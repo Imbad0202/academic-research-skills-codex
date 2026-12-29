@@ -21,7 +21,7 @@ JOB = WF["jobs"]["review"]
 PREPARE, CLAUDE, RENDER = JOB["steps"]
 REPO = "Imbad0202/academic-research-skills-codex"
 BASE, HEAD = "a" * 40, "b" * 40
-DIFF = "diff --git a/foo.md b/foo.md\n--- a/foo.md\n+++ b/foo.md\n$ -0,0 +1 $\n+example\n"
+DIFF = "diff --git a/foo.md b/foo.md\n--- a/foo.md\n+++ b/foo.md\n@@ -0,0 +1 @@\n+example\n"
 
 
 def test_dispatch_and_permissions():
@@ -51,6 +51,7 @@ def test_action_boundary():
     assert config["display_report"] == config["show_full_output"] == "false"
     assert config["prompt"].endswith("${{ steps.packet.outputs.data }}\n")
     assert "Gemini reviews separately" in config["prompt"]
+    assert "at most 400 characters" in config["prompt"]
     flags = shlex.split(config["claude_args"])
     assert "--strict-mcp-config" in flags
     assert PREPARE["env"]["CONFIRMED"] == "${{ inputs.preflight_sha256 }}"
@@ -80,9 +81,10 @@ def packet_sha256(diff, base=BASE):
 def execute(tmp_path):
     def run(step=PREPARE, *, diff=DIFF, snapshots=None, **overrides):
         responses = iter(snapshots if snapshots is not None else [metadata(), metadata()])
+        latest = {}
         output, summary = tmp_path / "output", tmp_path / "summary"
-        output.write_text("")
-        summary.write_text("")
+        output.write_text("", encoding="utf-8")
+        summary.write_text("", encoding="utf-8")
         env = {
             "PR_NUMBER": "7", "EXPECTED_HEAD": HEAD, "BASE_SHA": BASE,
             "GITHUB_REPOSITORY": REPO, "GITHUB_OUTPUT": str(output),
@@ -94,15 +96,17 @@ def execute(tmp_path):
         }
 
         def api(args):
-            assert args[:3] == ["gh", "api", f"repos/{REPO}/pulls/7"]
-            if len(args) == 3:
-                return json.dumps(next(responses)).encode()
-            assert args[3:] == ["-H", "Accept: application/vnd.github.diff"]
+            if args == ["gh", "api", f"repos/{REPO}/pulls/7"]:
+                latest.update(next(responses))
+                return json.dumps(latest).encode()
+            # Only a comparison of the two checked commits may supply the diff.
+            compare = f"repos/{REPO}/compare/{latest['base']['sha']}...{HEAD}"
+            assert args == ["gh", "api", compare, "-H", "Accept: application/vnd.github.diff"]
             return diff if isinstance(diff, bytes) else diff.encode()
 
         with patch.dict(os.environ, env, clear=True), patch.object(subprocess, "check_output", api):
             exec(compile(step["run"], str(WORKFLOW), "exec"), {})
-        return output.read_text(), summary.read_text()
+        return output.read_text(encoding="utf-8"), summary.read_text(encoding="utf-8")
 
     return run
 
@@ -131,6 +135,12 @@ def test_untrusted_diff_stays_one_output_value(execute, key, oauth):
     assert base == "base=" + BASE
     assert json.loads(data.removeprefix("data=")) == {"base": BASE, "head": HEAD, "diff": diff}
     assert not summary
+
+
+def test_allowed_diff_is_sent_whole(execute):
+    diff = DIFF + "+" + "a" * 79000 + "\n"
+    output, _ = execute(diff=diff)
+    assert json.loads(output.splitlines()[1].removeprefix("data="))["diff"] == diff
 
 
 @pytest.mark.parametrize("overrides", [
@@ -191,6 +201,12 @@ def test_stale_on_completion(execute, key):
 def test_no_false_clean_result(execute, overrides):
     with pytest.raises(SystemExit, match="NOT_RUN|INVALID"):
         execute(RENDER, **overrides)
+
+
+def test_ordinary_whitespace_is_not_a_control_character(execute):
+    result = json.dumps({"findings": ["a\tb\r\nc"], "limits": "diff only"})
+    _, summary = execute(RENDER, RESULT=result)
+    assert "<p><code>a b c</code></p>\n" in summary
 
 
 def test_summary_does_not_speak_for_gemini(execute):
