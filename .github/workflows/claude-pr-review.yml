@@ -75,7 +75,7 @@ jobs:
               require(pr['base']['ref'] == 'main' and pr['base']['repo']['private'] is False, 'public main only')
               require(pr['state'] == 'open' and not pr['draft'], 'closed or draft PR')
               require(pr['head']['sha'] == head, 'head changed')
-              require(0 < pr['changed_files'] <= 30, 'review large changes separately')
+              require(0 < pr['changed_files'] <= 30, 'needs 1 to 30 changed files')
               return pr['base']['sha'], pr['changed_files']
 
           base, count = metadata()
@@ -177,9 +177,10 @@ jobs:
           def clean(text):
               if not isinstance(text, str) or not text.strip() or len(text) > 600:
                   raise SystemExit('INVALID - empty or oversized text')
-              if any(unicodedata.category(c).startswith('C') and c not in '\t\r\n' for c in text):
-                  raise SystemExit('INVALID - control characters')
-              return html.escape(' '.join(text.split()))
+              # Print control and format characters as codes, so none can hide or reorder text.
+              shown = (f'[U+{ord(c):04X}]' if unicodedata.category(c).startswith('C') else c
+                       for c in ' '.join(text.split()))
+              return html.escape(''.join(shown))
 
           lines = [clean(item) for item in items] or ['Claude 在這份差異中未提出問題。']
           lines.append('範圍限制　' + clean(result['limits']))

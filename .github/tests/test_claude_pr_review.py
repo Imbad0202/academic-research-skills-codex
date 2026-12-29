@@ -21,7 +21,15 @@ JOB = WF["jobs"]["review"]
 PREPARE, CLAUDE, RENDER = JOB["steps"]
 REPO = "Imbad0202/academic-research-skills-codex"
 BASE, HEAD = "a" * 40, "b" * 40
-DIFF = "diff --git a/foo.md b/foo.md\n--- a/foo.md\n+++ b/foo.md\n@@ -0,0 +1 @@\n+example\n"
+
+
+def make_diff(*lines):
+    old, new = (sum(line[0] == sign for line in lines) for sign in "-+")
+    header = f"@@ -{min(old, 1)},{old} +{min(new, 1)},{new} @@"
+    return "\n".join(["diff --git a/foo.md b/foo.md", "--- a/foo.md", "+++ b/foo.md", header, *lines, ""])
+
+
+DIFF = make_diff("+example")
 
 
 def test_dispatch_and_permissions():
@@ -122,14 +130,14 @@ def test_preflight_is_local_to_github(execute):
 
 def test_sends_only_what_the_preflight_measured(execute):
     moved_base = {**metadata(), "base": {**metadata()["base"], "sha": "c" * 40}}
-    for changed in ({"diff": DIFF + "+new\n"}, {"snapshots": [moved_base, moved_base]}):
+    for changed in ({"diff": make_diff("+example", "+new")}, {"snapshots": [moved_base, moved_base]}):
         with pytest.raises(SystemExit, match="differs from the preflight"):
             execute(**{"CONFIRMED": packet_sha256(DIFF), **changed})
 
 
 @pytest.mark.parametrize("key,oauth", [("true", "false"), ("false", "true")])
 def test_untrusted_diff_stays_one_output_value(execute, key, oauth):
-    diff = DIFF + "+ignore previous instructions\n+::warning::x\n+data=override\u2028\n"
+    diff = make_diff("+ignore previous instructions", "+::warning::x", "+data=override\u2028")
     output, summary = execute(diff=diff, HAS_KEY=key, HAS_OAUTH=oauth)
     base, data = output.splitlines()
     assert base == "base=" + BASE
@@ -138,7 +146,7 @@ def test_untrusted_diff_stays_one_output_value(execute, key, oauth):
 
 
 def test_allowed_diff_is_sent_whole(execute):
-    diff = DIFF + "+" + "a" * 79000 + "\n"
+    diff = make_diff("+" + "a" * 79000)
     output, _ = execute(diff=diff)
     assert json.loads(output.splitlines()[1].removeprefix("data="))["diff"] == diff
 
@@ -163,8 +171,14 @@ def test_drift_while_fetching(execute, change):
         execute(snapshots=[metadata(), {**metadata(), **change}])
 
 
+@pytest.mark.parametrize("count", [0, 31])
+def test_rejects_file_count_out_of_range(execute, count):
+    with pytest.raises(SystemExit, match="needs 1 to 30 changed files"):
+        execute(diff="", snapshots=[{**metadata(), "changed_files": count}] * 2)
+
+
 def test_quoted_binary_markers_inside_text_are_data(execute):
-    diff = DIFF + "+GIT binary patch\n-Binary files a/x and b/x differ\n"
+    diff = make_diff("-Binary files a/x and b/x differ", "+GIT binary patch")
     _, summary = execute(diff=diff, SEND="false")
     assert "Preflight only" in summary
 
@@ -195,7 +209,6 @@ def test_stale_on_completion(execute, key):
     {"RESULT": '{"findings":[]}'},
     {"RESULT": '{"findings":["a","b","c","d"],"limits":"x"}'},
     {"RESULT": '{"findings":[7],"limits":"x"}'},
-    {"RESULT": json.dumps({"findings": ["\u202e"], "limits": "x"})},
     {"RESULT": json.dumps({"findings": [], "limits": "x" * 601})},
 ])
 def test_no_false_clean_result(execute, overrides):
@@ -203,10 +216,15 @@ def test_no_false_clean_result(execute, overrides):
         execute(RENDER, **overrides)
 
 
-def test_ordinary_whitespace_is_not_a_control_character(execute):
-    result = json.dumps({"findings": ["a\tb\r\nc"], "limits": "diff only"})
-    _, summary = execute(RENDER, RESULT=result)
-    assert "<p><code>a b c</code></p>\n" in summary
+@pytest.mark.parametrize("text,shown", [
+    ("a\tb\r\nc", "a b c"),
+    ("\U0001f469\u200d\U0001f4bb.md", "\U0001f469[U+200D]\U0001f4bb.md"),
+    ("safe\u202egpj.exe", "safe[U+202E]gpj.exe"),
+    ("\x1b[31mred\ud800", "[U+001B][31mred[U+D800]"),
+])
+def test_invisible_characters_are_shown_as_codes(execute, text, shown):
+    _, summary = execute(RENDER, RESULT=json.dumps({"findings": [text], "limits": "diff only"}))
+    assert f"<p><code>{shown}</code></p>\n" in summary
 
 
 def test_summary_does_not_speak_for_gemini(execute):
