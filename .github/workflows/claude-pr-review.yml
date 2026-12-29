@@ -17,6 +17,10 @@ on:
         description: Send this public diff to Anthropic and publish the findings in the run summary
         type: boolean
         default: false
+      preflight_sha256:
+        description: Only when sending, the SHA-256 that the preflight summary shows
+        type: string
+        default: ''
 
 permissions:
   pull-requests: read
@@ -46,10 +50,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SEND: ${{ inputs.send_to_claude }}
+          CONFIRMED: ${{ inputs.preflight_sha256 }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
           HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
-          import json, os, re, subprocess
+          import hashlib, json, os, re, subprocess
 
           def require(ok, reason):
               if not ok:
@@ -61,6 +66,7 @@ jobs:
           require(re.fullmatch('[0-9a-f]{40}', head), 'invalid head SHA')
           if env['SEND'] == 'true':
               require(env['HAS_KEY'] != env['HAS_OAUTH'], 'configure exactly one Claude credential')
+              require(re.fullmatch('[0-9a-f]{64}', env['CONFIRMED']), 'run a preflight first and enter its SHA-256')
           endpoint = 'repos/' + env['GITHUB_REPOSITORY'] + '/pulls/' + n
 
           def metadata():
@@ -72,22 +78,34 @@ jobs:
               return pr['base']['sha'], pr['changed_files']
 
           base, count = metadata()
-          diff = subprocess.check_output(['gh', 'api', endpoint, '-H', 'Accept: application/vnd.github.diff']).decode()
+          diff = subprocess.check_output(['gh', 'api', endpoint, '-H', 'Accept: application/vnd.github.diff'])
+          # Git's default check for binary files can miss a NUL byte after the first 8,000 bytes.
+          require(b'\0' not in diff, 'binary diff')
+          try:
+              diff = diff.decode()
+          except UnicodeDecodeError:
+              raise SystemExit('NOT_RUN - diff is not UTF-8')
           require(metadata() == (base, count), 'PR changed while reading')
           require(len(re.findall('^diff --git ', diff, re.M)) == count, 'incomplete file list')
           # Hunk lines carry a prefix. Only reject Git's own binary markers.
           require(not re.search(r'^(?:Binary files .+ differ|GIT binary patch)$', diff, re.M), 'binary diff')
-          # Keep untrusted text on one output line and below the runner's per-variable size limit.
+          # Keep untrusted text on one output line. The Action encodes its inputs as JSON again in one
+          # environment variable, which Linux limits to 131,072 bytes, so check that size too.
           packet = json.dumps({'base': base, 'head': head, 'diff': diff}, ensure_ascii=True)
-          require(len(packet) <= 80000, 'review large changes separately')
+          require(len(packet) <= 80000 and len(json.dumps(packet)) <= 120000, 'review large changes separately')
+          # Covers base, head and diff, so only the text that the preflight measured can be sent.
+          digest = hashlib.sha256(packet.encode()).hexdigest()
           if env['SEND'] == 'true':
+              require(env['CONFIRMED'] == digest, 'the PR differs from the preflight')
               with open(env['GITHUB_OUTPUT'], 'a') as out:
                   print('base=' + base, file=out)
                   print('data=' + packet, file=out)
           else:
               with open(env['GITHUB_STEP_SUMMARY'], 'a') as out:
                   print(f'### Preflight only · PR #{n}\n\nClaude was not called. No review was performed.', file=out)
-                  print(f'\nBase {base} · Head {head}\n\n{count} files · {len(packet)} bytes of JSON', file=out)
+                  print(f'\nBase {base} · Head {head}\n\n{count} files · {len(packet)} bytes of JSON\n\nSHA-256 {digest}', file=out)
+                  # The PR page follows the newest head. This page stays on these two commits.
+                  print(f'\nDiff to read: https://github.com/{env["GITHUB_REPOSITORY"]}/compare/{base}...{head}', file=out)
 
       - name: Request the Claude part of the review
         if: inputs.send_to_claude && steps.packet.outputs.data != ''
@@ -116,7 +134,8 @@ jobs:
           # Use an explicit empty tool list. The pinned parser drops a standalone empty argument.
           claude_args: >-
             --model sonnet --max-turns 3 --max-budget-usd 1
-            --permission-mode dontAsk --tools= --disable-slash-commands --setting-sources user
+            --permission-mode dontAsk --tools= --strict-mcp-config
+            --disable-slash-commands --setting-sources user
             --disallowedTools "mcp__*,Bash,Read,Edit,Write,Agent,WebFetch,WebSearch"
             --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"string"}},"limits":{"type":"string"}},"required":["findings","limits"],"additionalProperties":false}'
 
@@ -162,4 +181,6 @@ jobs:
           with open(env['GITHUB_STEP_SUMMARY'], 'a') as out:
               print(f'### ARS-Codex · Claude 複審意見 · PR #{n}\n\nBase {base} · Head {head}\n', file=out)
               print('Codex 負責維護。本次只含 Claude 的意見，Gemini 另行複審。合併由維護者決定。\n', file=out)
-              print('<pre>' + '\n\n'.join(lines) + '</pre>', file=out)
+              # Code text wraps on narrow screens, and GitHub does not turn it into links.
+              for line in lines:
+                  print('<p><code>' + line + '</code></p>\n', file=out)

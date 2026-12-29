@@ -1,5 +1,6 @@
 """Run the workflow's Python steps against synthetic responses, without secrets or a model."""
 
+import hashlib
 import html
 import json
 import os
@@ -51,6 +52,8 @@ def test_action_boundary():
     assert config["prompt"].endswith("${{ steps.packet.outputs.data }}\n")
     assert "Gemini reviews separately" in config["prompt"]
     flags = shlex.split(config["claude_args"])
+    assert "--strict-mcp-config" in flags
+    assert PREPARE["env"]["CONFIRMED"] == "${{ inputs.preflight_sha256 }}"
     assert "--tools=" in flags and "mcp__*" in flags[flags.index("--disallowedTools") + 1]
     assert flags[flags.index("--permission-mode") + 1] == "dontAsk"
     schema = json.loads(flags[flags.index("--json-schema") + 1])
@@ -68,6 +71,11 @@ def metadata():
     }
 
 
+def packet_sha256(diff, base=BASE):
+    text = diff.decode("utf-8", "replace") if isinstance(diff, bytes) else diff
+    return hashlib.sha256(json.dumps({"base": base, "head": HEAD, "diff": text}).encode()).hexdigest()
+
+
 @pytest.fixture
 def execute(tmp_path):
     def run(step=PREPARE, *, diff=DIFF, snapshots=None, **overrides):
@@ -79,7 +87,8 @@ def execute(tmp_path):
             "PR_NUMBER": "7", "EXPECTED_HEAD": HEAD, "BASE_SHA": BASE,
             "GITHUB_REPOSITORY": REPO, "GITHUB_OUTPUT": str(output),
             "GITHUB_STEP_SUMMARY": str(summary), "SEND": "true",
-            "HAS_KEY": "true", "HAS_OAUTH": "false", "CONCLUSION": "success",
+            "HAS_KEY": "true", "HAS_OAUTH": "false",
+            "CONFIRMED": packet_sha256(diff), "CONCLUSION": "success",
             "RESULT": json.dumps({"findings": [], "limits": "diff only"}),
             **overrides,
         }
@@ -89,7 +98,7 @@ def execute(tmp_path):
             if len(args) == 3:
                 return json.dumps(next(responses)).encode()
             assert args[3:] == ["-H", "Accept: application/vnd.github.diff"]
-            return diff.encode()
+            return diff if isinstance(diff, bytes) else diff.encode()
 
         with patch.dict(os.environ, env, clear=True), patch.object(subprocess, "check_output", api):
             exec(compile(step["run"], str(WORKFLOW), "exec"), {})
@@ -99,10 +108,19 @@ def execute(tmp_path):
 
 
 def test_preflight_is_local_to_github(execute):
-    output, summary = execute(SEND="false", HAS_KEY="false")
+    output, summary = execute(SEND="false", HAS_KEY="false", CONFIRMED="")
     assert output == ""
     assert "No review was performed" in summary and HEAD in summary
     assert "foo.md" not in summary
+    assert "SHA-256 " + packet_sha256(DIFF) in summary
+    assert f"https://github.com/{REPO}/compare/{BASE}...{HEAD}\n" in summary
+
+
+def test_sends_only_what_the_preflight_measured(execute):
+    moved_base = {**metadata(), "base": {**metadata()["base"], "sha": "c" * 40}}
+    for changed in ({"diff": DIFF + "+new\n"}, {"snapshots": [moved_base, moved_base]}):
+        with pytest.raises(SystemExit, match="differs from the preflight"):
+            execute(**{"CONFIRMED": packet_sha256(DIFF), **changed})
 
 
 @pytest.mark.parametrize("key,oauth", [("true", "false"), ("false", "true")])
@@ -117,7 +135,7 @@ def test_untrusted_diff_stays_one_output_value(execute, key, oauth):
 
 @pytest.mark.parametrize("overrides", [
     {"HAS_KEY": "false"}, {"HAS_OAUTH": "true"},
-    {"PR_NUMBER": "7/../8"}, {"EXPECTED_HEAD": "short"},
+    {"PR_NUMBER": "7/../8"}, {"EXPECTED_HEAD": "short"}, {"CONFIRMED": ""},
 ])
 def test_rejects_before_fetch(execute, overrides):
     with pytest.raises(SystemExit, match="NOT_RUN"):
@@ -141,12 +159,18 @@ def test_quoted_binary_markers_inside_text_are_data(execute):
     assert "Preflight only" in summary
 
 
-@pytest.mark.parametrize("diff", [
-    "", DIFF * 2, DIFF + "GIT binary patch\n", DIFF + "Binary files a/x and b/x differ\n",
-    DIFF + "字" * 14000,
+@pytest.mark.parametrize("diff,reason", [
+    ("", "incomplete file list"), (DIFF * 2, "incomplete file list"),
+    (DIFF + "GIT binary patch\n", "binary diff"),
+    (DIFF + "Binary files a/x and b/x differ\n", "binary diff"),
+    (DIFF + "+" + "a" * 9000 + "\0def\n", "binary diff"),
+    (DIFF.encode() + b"+\xa4\xa4\n", "not UTF-8"),
+    (DIFF + "字" * 14000, "large changes"),
+    # Under 80,000 bytes, but too large once the Action encodes it again.
+    (DIFF + "\\" * 39000, "large changes"), (DIFF + '"' * 39000, "large changes"),
 ])
-def test_rejects_incomplete_or_oversized_input(execute, diff):
-    with pytest.raises(SystemExit, match="NOT_RUN"):
+def test_rejects_incomplete_or_oversized_input(execute, diff, reason):
+    with pytest.raises(SystemExit, match="NOT_RUN - .*" + reason):
         execute(diff=diff)
 
 
@@ -173,7 +197,9 @@ def test_summary_does_not_speak_for_gemini(execute):
     _, summary = execute(RENDER)
     assert "Gemini 另行複審" in summary and "未提出問題" in summary
     assert BASE in summary and HEAD in summary
-    payload = "</pre><img src='x'>"
+    payload = "</code></p><img src='x'>\n\n[x](https://example.com)"
     result = json.dumps({"findings": [payload], "limits": "diff only"})
     _, summary = execute(RENDER, RESULT=result)
-    assert html.escape(payload) in summary and payload not in summary
+    # One HTML line per item: a blank line would end the block and turn Markdown on.
+    assert f"<p><code>{html.escape(' '.join(payload.split()))}</code></p>\n" in summary
+    assert "<img" not in summary
